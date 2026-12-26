@@ -105,7 +105,7 @@ export const DESTINATION_OPTIONS: readonly DestinationOption[] = [
     id: 'wifi',
     name: 'Rete Wi-Fi',
     description: 'Condivide rete, sicurezza e password.',
-    icon: 'spark',
+    icon: 'wifi',
     smartEligible: false,
   },
   {
@@ -220,15 +220,18 @@ export function QrDestinationControls({
   type,
   fields,
   smartMode,
+  showPicker = true,
   onTypeChange,
   onFieldsChange,
 }: {
   type: QrDestinationType;
   fields: QrDestinationFields;
   smartMode: boolean;
+  showPicker?: boolean;
   onTypeChange: (type: QrDestinationType) => void;
   onFieldsChange: (fields: QrDestinationFields) => void;
 }) {
+  const [revealPassword, setRevealPassword] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const selected =
     DESTINATION_OPTIONS.find((option) => option.id === type) ?? DESTINATION_OPTIONS[0]!;
@@ -239,25 +242,25 @@ export function QrDestinationControls({
 
   return (
     <div className="destination-builder">
-      <div className="field">
-        <span id="destination-type-label">Tipo di destinazione</span>
-        <button
-          type="button"
-          className="destination-picker-trigger"
-          aria-labelledby="destination-type-label"
-          aria-expanded={pickerOpen}
-          onClick={() => setPickerOpen((open) => !open)}
-        >
-          <span className="destination-icon">
-            <Icon name={selected.icon} size={19} />
-          </span>
-          <span>
-            <strong>{selected.name}</strong>
-            <small>{selected.description}</small>
-          </span>
-          <b aria-hidden="true">{pickerOpen ? '−' : '+'}</b>
-        </button>
-      </div>
+      {showPicker && (
+        <div className="field">
+          <button
+            type="button"
+            className="destination-picker-trigger"
+            aria-label={`Tipo di destinazione: ${selected.name}`}
+            aria-expanded={pickerOpen}
+            onClick={() => setPickerOpen((open) => !open)}
+          >
+            <span className="destination-icon">
+              <Icon name={selected.icon} size={19} />
+            </span>
+            <span>
+              <strong>{selected.name}</strong>
+            </span>
+            <b aria-hidden="true">{pickerOpen ? '−' : '+'}</b>
+          </button>
+        </div>
+      )}
       {pickerOpen && (
         <div
           className="destination-picker"
@@ -271,6 +274,7 @@ export function QrDestinationControls({
               aria-selected={option.id === type}
               key={option.id}
               onClick={() => {
+                setRevealPassword(false);
                 onTypeChange(option.id);
                 setPickerOpen(false);
               }}
@@ -310,11 +314,6 @@ export function QrDestinationControls({
             onChange={(event) => patch({ url: event.target.value })}
             required
           />
-          <small>
-            {smartMode
-              ? 'Il controllo di sicurezza parte subito dopo il salvataggio.'
-              : 'Il QR statico apre direttamente questo indirizzo, senza redirect o tracking PuntaQui.'}
-          </small>
         </label>
       )}
       {type === 'email' && (
@@ -352,8 +351,9 @@ export function QrDestinationControls({
       {type === 'vcard' && (
         <div className="destination-field-stack">
           <label className="field">
-            Nome completo
+            <span>Nome completo</span>
             <input
+              type="text"
               required
               maxLength={100}
               value={fields.contactName}
@@ -361,8 +361,9 @@ export function QrDestinationControls({
             />
           </label>
           <label className="field">
-            Azienda (facoltativa)
+            <span>Azienda (facoltativa)</span>
             <input
+              type="text"
               maxLength={100}
               value={fields.organization}
               onChange={(e) => patch({ organization: e.target.value })}
@@ -370,7 +371,7 @@ export function QrDestinationControls({
           </label>
           <p>Inserisci un telefono o un indirizzo email.</p>
           <label className="field">
-            Telefono
+            <span>Telefono</span>
             <input
               type="tel"
               value={fields.phone}
@@ -378,7 +379,7 @@ export function QrDestinationControls({
             />
           </label>
           <label className="field">
-            Email del contatto
+            <span>Email del contatto</span>
             <input
               type="email"
               maxLength={200}
@@ -418,51 +419,48 @@ export function QrDestinationControls({
       )}
       {type === 'wifi' && (
         <div className="destination-field-stack">
-          <div className="field-grid">
-            <label className="field">
-              <span>Nome rete (SSID)</span>
+          <label className="field">
+            <span>Nome della rete</span>
+            <span className="wifi-input">
+              <Icon name="wifi" />
               <input
                 type="text"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Es. Casa Luna"
                 value={fields.ssid}
                 onChange={(event) => patch({ ssid: event.target.value })}
                 maxLength={128}
                 required
               />
-            </label>
-            <label className="field">
-              <span>Sicurezza</span>
-              <select
-                value={fields.wifiSecurity}
-                onChange={(event) =>
-                  patch({ wifiSecurity: event.target.value as QrDestinationFields['wifiSecurity'] })
-                }
-              >
-                <option value="WPA">WPA/WPA2</option>
-                <option value="WEP">WEP</option>
-                <option value="nopass">Nessuna password</option>
-              </select>
-            </label>
-          </div>
-          {fields.wifiSecurity !== 'nopass' && (
-            <label className="field">
-              <span>Password</span>
-              <input
-                type="text"
-                value={fields.wifiPassword}
-                onChange={(event) => patch({ wifiPassword: event.target.value })}
-                maxLength={128}
-                required
-              />
-            </label>
-          )}
-          <label className="check-field">
-            <input
-              type="checkbox"
-              checked={fields.wifiHidden}
-              onChange={(event) => patch({ wifiHidden: event.target.checked })}
-            />
-            <span>Rete nascosta</span>
+            </span>
           </label>
+          {fields.wifiSecurity !== 'nopass' && (
+            <div className="wifi-password">
+              <label className="field">
+                <span>Password</span>
+                <span className="wifi-input">
+                  <Icon name="lock" />
+                  <input
+                    type={revealPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    spellCheck={false}
+                    value={fields.wifiPassword}
+                    onChange={(event) => patch({ wifiPassword: event.target.value })}
+                    maxLength={128}
+                    required
+                  />
+                </span>
+              </label>
+              <button
+                type="button"
+                aria-label={revealPassword ? 'Nascondi password' : 'Mostra password'}
+                onClick={() => setRevealPassword(!revealPassword)}
+              >
+                <Icon name="eye" />
+              </button>
+            </div>
+          )}
         </div>
       )}
       {type === 'text' && (
@@ -479,6 +477,43 @@ export function QrDestinationControls({
           <small>Il testo resta nel QR e non viene inviato o salvato da PuntaQui.</small>
         </label>
       )}
+    </div>
+  );
+}
+
+export function WifiOptions({
+  fields,
+  onFieldsChange,
+}: {
+  fields: QrDestinationFields;
+  onFieldsChange: (fields: QrDestinationFields) => void;
+}) {
+  return (
+    <div className="field-grid">
+      <label className="field">
+        <span>Sicurezza della rete</span>
+        <select
+          value={fields.wifiSecurity}
+          onChange={(event) =>
+            onFieldsChange({
+              ...fields,
+              wifiSecurity: event.target.value as QrDestinationFields['wifiSecurity'],
+            })
+          }
+        >
+          <option value="WPA">WPA/WPA2</option>
+          <option value="WEP">WEP</option>
+          <option value="nopass">Nessuna password</option>
+        </select>
+      </label>
+      <label className="check-field">
+        <input
+          type="checkbox"
+          checked={fields.wifiHidden}
+          onChange={(event) => onFieldsChange({ ...fields, wifiHidden: event.target.checked })}
+        />
+        Rete nascosta
+      </label>
     </div>
   );
 }

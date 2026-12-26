@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <rect width="40" height="40" rx="10" fill="#fbf8f1"/>
-  <circle cx="17" cy="17" r="10" stroke="#e52b26" stroke-width="5"/>
-  <path d="m24 24 10 10m0 0v-7m0 7h-7" stroke="#e52b26" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="PuntaQui"><g fill="#3453ff"><path fill-rule="evenodd" d="M3 3H44V44H3ZM17 17V30H30V17ZM54 3H95V44H54ZM68 17V30H81V17ZM3 54H44V95H3ZM17 68V81H30V68Z"/><path d="M54 54H95V68H81V81H68V95H54ZM81 81H95V95H81Z"/></g></svg>

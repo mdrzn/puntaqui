@@ -81,8 +81,8 @@ export default async function RestaurantExamplePage(props: Props) {
   const booking = key === 'prenota';
   const svg = renderQrSvg(demoUrl, {
     ...DEFAULT_QR_DESIGN,
-    foreground: '#062d27',
-    background: '#fffdf8',
+    foreground: '#172045',
+    background: '#ffffff',
     moduleShape: 'rounded',
     finderShape: 'rounded',
   });

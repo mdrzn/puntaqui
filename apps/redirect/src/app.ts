@@ -26,10 +26,10 @@ const NEUTRAL_PAGE = `<!doctype html>
 <meta name="robots" content="noindex, nofollow">
 <title>Link non disponibile</title>
 <style>
-body{font-family:system-ui,sans-serif;background:#f5f1e8;color:#151515;display:grid;place-items:center;min-height:100vh;margin:0}
+body{font-family:system-ui,sans-serif;background:#f4f7ff;color:#172045;display:grid;place-items:center;min-height:100vh;margin:0}
 main{text-align:center;padding:2rem}
 h1{font-size:1.25rem}
-p{color:#66645f}
+p{color:#505f7e}
 </style>
 </head>
 <body>

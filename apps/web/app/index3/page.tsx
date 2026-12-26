@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { DEFAULT_QR_DESIGN, renderQrSvg } from '@puntaqui/qr';
-import { BrandLogoDirectional } from '@/components/brand';
+import { BrandLogo } from '@/components/brand';
 import { MenuDemo } from '@/components/menu-demo';
 import { ToolLinks } from '@/components/tool-links';
 import styles from './home.module.css';
@@ -61,8 +61,8 @@ export default async function HybridHomePage() {
   const session = await getSession();
   const qrSvg = renderQrSvg('https://pqui.it/aperitivo?src=qr', {
     ...DEFAULT_QR_DESIGN,
-    foreground: '#062d27',
-    background: '#fffdf8',
+    foreground: '#172045',
+    background: '#ffffff',
     moduleShape: 'rounded',
     finderShape: 'rounded',
   });
@@ -72,7 +72,7 @@ export default async function HybridHomePage() {
       <header className="v2-header">
         <div className="v2-shell v2-nav">
           <Link href="/" className="v2-logo-link">
-            <BrandLogoDirectional />
+            <BrandLogo />
           </Link>
           <nav className="v2-main-nav" aria-label="Navigazione principale">
             <a href="#prodotto">Statico o dinamico</a>
@@ -101,39 +101,33 @@ export default async function HybridHomePage() {
       </header>
 
       <main>
-        <section className="v2-hero v2-shell">
-          <div className="v2-hero-copy">
+        <section className={`v2-shell ${styles.hero}`}>
+          <div className={styles.copy}>
             <h1>
               Stampa il QR.
               <br />
               <em>Cambia il link.</em>
             </h1>
             <p>
-              Con PuntaQui puoi cambiare la pagina che si apre dopo la scansione, anche in base al
-              giorno e all’orario. Il QR stampato resta lo stesso.
+              Lo stesso QR sul tavolo apre il menu della colazione, del pranzo o della cena. Prova a
+              cambiare orario.
             </p>
-            <div className="v2-actions">
+            <div className={styles.actions}>
               <Link
                 className="v2-button v2-button-primary"
                 href={session ? '/links/new' : '/qr-code-dinamico-gratis'}
               >
-                Crea un QR dinamico <Icon name="arrow" size={18} />
+                Crea un QR dinamico <Icon name="arrow" size={20} />
               </Link>
-              <Link
-                className="v2-button v2-button-secondary"
-                href={session ? '/generatore-qr-code-gratis' : '/links/new'}
-              >
+              <Link href={session ? '/generatore-qr-code-gratis' : '/links/new'}>
                 Crea un QR statico
               </Link>
             </div>
-            <small>Tutto gratis. Per i QR statici puoi iniziare senza account.</small>
+            <small>
+              100% gratis. <Link href="/progetto">Open source</Link>.
+            </small>
           </div>
-          <div className="v2-hero-visual" aria-label="Un QR collegato a diversi momenti">
-            <span className="v2-orbit" aria-hidden="true" />
-            <span className="v2-shape v2-shape-coral" aria-hidden="true" />
-            <span className="v2-shape v2-shape-amber" aria-hidden="true" />
-            <MenuDemo svg={qrSvg} />
-          </div>
+          <MenuDemo svg={qrSvg} />
         </section>
 
         <section className="v2-proof v2-shell" aria-label="Vantaggi principali">
@@ -286,8 +280,8 @@ export default async function HybridHomePage() {
             >
               <defs>
                 <linearGradient id="v3-chart-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#e52b26" stopOpacity=".23" />
-                  <stop offset="1" stopColor="#e52b26" stopOpacity="0" />
+                  <stop offset="0" stopColor="#3453ff" stopOpacity=".23" />
+                  <stop offset="1" stopColor="#3453ff" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path className="v2-chart-grid" d="M20 40H660M20 90H660M20 140H660M20 190H660" />
@@ -397,7 +391,7 @@ export default async function HybridHomePage() {
 
       <footer className="v2-footer">
         <div className="v2-shell">
-          <BrandLogoDirectional />
+          <BrandLogo />
           <span>Stampa una volta. Cambia quando vuoi.</span>
           <span>PuntaQui · AGPL-3.0</span>
           <nav>

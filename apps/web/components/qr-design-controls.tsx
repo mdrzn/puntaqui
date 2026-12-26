@@ -35,14 +35,14 @@ export const QR_TEMPLATES: readonly QrTemplate[] = [
     id: 'signal',
     name: 'Segnale',
     note: 'Il carattere PuntaQui',
-    foreground: '#071c1a',
-    background: '#f5f8f7',
+    foreground: '#172045',
+    background: '#ffffff',
     moduleShape: 'rounded',
     finderShape: 'rounded',
     backgroundShape: 'rounded',
     padding: 5,
     borderRadius: 4,
-    frameText: 'SCANSIONA QUI',
+    frameText: '',
   },
   {
     id: 'hospitality',
@@ -131,8 +131,12 @@ export function QrDesignControls({
     <div className="qr-customizer">
       <div className="qr-template-toolbar">
         <label>
-          <span>Template</span>
-          <select value={templateId} onChange={(event) => chooseTemplate(event.target.value)}>
+          <span>Modello</span>
+          <select
+            aria-label="Modello QR"
+            value={templateId}
+            onChange={(event) => chooseTemplate(event.target.value)}
+          >
             {QR_TEMPLATES.map((template) => (
               <option value={template.id} key={template.id}>
                 {template.name}

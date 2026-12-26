@@ -1,31 +1,34 @@
 'use client';
 import { useState } from 'react';
 import { moments, demoUrl } from '@/lib/restaurant';
+import { QrTicket } from './qr-ticket';
+
 export function MenuDemo({ svg }: { svg: string }) {
-  const [index, setIndex] = useState(1);
+  const [index, setIndex] = useState(0);
   const moment = moments[index]!;
+  const label = moment[2].replace('Menu ', '');
   return (
-    <div className="v2-qr-card">
-      <a className="scan" href={demoUrl}>
-        <span dangerouslySetInnerHTML={{ __html: svg }} />
-        <span>pqui.it/aperitivo ↗</span>
-      </a>
-      <span>Inquadra o tocca il QR per vedere cosa apre ora.</span>
-      <div className="simulator">
-        <strong>Simula una scansione</strong>
-        <div role="group" aria-label="Simula una scansione">
+    <QrTicket
+      label={
+        <a id="example" href={'/esempio/ristorante/' + moment[1]}>
+          {label.charAt(0).toUpperCase() + label.slice(1)} ↗
+        </a>
+      }
+      controls={
+        <div className="simulator" role="group" aria-label="Simula una scansione">
           {moments.map(([time], i) => (
             <button type="button" key={time} aria-pressed={i === index} onClick={() => setIndex(i)}>
               {time}
             </button>
           ))}
         </div>
-        <div aria-live="polite">
-          <a id="example" href={'/esempio/ristorante/' + moment[1]}>
-            Apri la demo · {moment[2]} ↗
-          </a>
-        </div>
-      </div>
-    </div>
+      }
+    >
+      <a
+        href={demoUrl}
+        aria-label="Apri il menu all’ora attuale"
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+    </QrTicket>
   );
 }

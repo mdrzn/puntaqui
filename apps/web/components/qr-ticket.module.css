@@ -1,0 +1,162 @@
+.scene {
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 85% 87%,
+      #c1d3ff 0 49%,
+      #cddcff 49.2% 60%,
+      #d8e4ff 60.2% 71%,
+      transparent 71.2%
+    ),
+    linear-gradient(125deg, #eff3ff, #dce7ff);
+  border-radius: 1.65rem;
+}
+.stage {
+  container-type: inline-size;
+  width: min(100%, 38rem);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding-block: 4.5rem;
+}
+.ticket {
+  position: relative;
+  width: 44%;
+  margin-right: 9%;
+  border-radius: 4.7cqw;
+  background: white;
+  box-shadow:
+    0 1.7cqw 2cqw -1cqw #283f9540,
+    0 5cqw 8cqw -2.5cqw #2f51ae47;
+  transform: rotate(6deg);
+  color: var(--ink);
+  text-align: center;
+}
+.code {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 4% 5% 1%;
+  position: relative;
+}
+.code :is(svg, img),
+.code > a,
+.code > span {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.code[data-pending='true'] > img {
+  opacity: 0.31;
+  mask-image: radial-gradient(circle, transparent 30%, black 36%);
+}
+.code[data-pending='true']::after {
+  content: '';
+  position: absolute;
+  inset: 40%;
+  background: url('/icon.svg') center/contain no-repeat;
+}
+.label {
+  border-top: 2px dashed #dce5fc;
+  margin-inline: 8%;
+  font-size: clamp(1rem, 4.5cqw, 1.7rem);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  padding-block: 8%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.label a {
+  text-decoration: none;
+}
+.label a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.badge {
+  position: absolute;
+  left: -13%;
+  top: -8%;
+  transform: rotate(-20deg);
+  display: grid;
+  width: 31%;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 30%;
+  background: var(--mint);
+  box-shadow:
+    0 1.5cqw 3cqw #2c5e9629,
+    inset 0 1px 2px #ffffff90;
+  pointer-events: none;
+}
+.badge svg {
+  width: 62%;
+  height: auto;
+  stroke-width: 2.2;
+}
+.mascot {
+  display: block;
+  position: absolute;
+  bottom: 4%;
+  left: 92%;
+  width: 57%;
+  height: auto;
+  transform: rotate(-6deg);
+  pointer-events: none;
+}
+.ticket::after,
+.ticket::before {
+  content: '';
+  position: absolute;
+  top: -3%;
+  left: 110%;
+  width: 18%;
+  aspect-ratio: 1;
+  background: var(--accent);
+  transform: rotate(-6deg);
+  clip-path: polygon(
+    50% 0,
+    55% 21%,
+    61% 32%,
+    68% 39%,
+    79% 45%,
+    100% 50%,
+    79% 55%,
+    68% 61%,
+    61% 68%,
+    55% 79%,
+    50% 100%,
+    45% 79%,
+    39% 68%,
+    32% 61%,
+    21% 55%,
+    0 50%,
+    21% 45%,
+    32% 39%,
+    39% 32%,
+    45% 21%
+  );
+}
+.ticket::after {
+  top: 6%;
+  left: 127%;
+  width: 9%;
+}
+@media (max-width: 760px) {
+  .stage {
+    padding-block: 3.25rem 2rem;
+    max-width: 28rem;
+  }
+  .ticket {
+    width: 48%;
+    margin-right: 11%;
+  }
+  .scene {
+    border-radius: 1.2rem;
+  }
+}

@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { DEFAULT_QR_DESIGN, renderQrSvg } from '@puntaqui/qr';
-import { BrandLogoDirectional } from '@/components/brand';
+import { BrandLogo } from '@/components/brand';
 import { Icon, type IconName } from '@/components/icons';
 
 export const metadata: Metadata = {
@@ -28,8 +28,8 @@ const FEATURES = [
 export default function AlternativeHomePage() {
   const qrSvg = renderQrSvg('https://pqui.it/aperitivo?src=qr', {
     ...DEFAULT_QR_DESIGN,
-    foreground: '#062d27',
-    background: '#fffdf8',
+    foreground: '#172045',
+    background: '#ffffff',
     moduleShape: 'rounded',
     finderShape: 'rounded',
   });
@@ -39,7 +39,7 @@ export default function AlternativeHomePage() {
       <header className="v2-header">
         <div className="v2-shell v2-nav">
           <Link href="/index2" className="v2-logo-link">
-            <BrandLogoDirectional />
+            <BrandLogo />
           </Link>
           <nav className="v2-main-nav" aria-label="Navigazione proposta alternativa">
             <a href="#prodotto">Prodotto</a>
@@ -295,8 +295,8 @@ export default function AlternativeHomePage() {
             >
               <defs>
                 <linearGradient id="v2-chart-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#e52b26" stopOpacity=".23" />
-                  <stop offset="1" stopColor="#e52b26" stopOpacity="0" />
+                  <stop offset="0" stopColor="#3453ff" stopOpacity=".23" />
+                  <stop offset="1" stopColor="#3453ff" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <path className="v2-chart-grid" d="M20 40H660M20 90H660M20 140H660M20 190H660" />
@@ -383,7 +383,7 @@ export default function AlternativeHomePage() {
 
       <footer className="v2-footer">
         <div className="v2-shell">
-          <BrandLogoDirectional />
+          <BrandLogo />
           <span>Stampa una volta. Cambia quando vuoi.</span>
           <span>PuntaQui · AGPL-3.0</span>
           <nav>

@@ -2,6 +2,7 @@
 
 import { staticFile, staticSvg, imageUrl, downloadBlob } from '@/lib/static-qr';
 import { BulkQr } from './bulk-qr';
+import { QrTicket } from './qr-ticket';
 import Link from 'next/link';
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
@@ -13,18 +14,18 @@ import {
   DESTINATION_OPTIONS,
   EMPTY_DESTINATION_FIELDS,
   QrDestinationControls,
+  WifiOptions,
   type QrDestinationFields,
   type QrDestinationType,
 } from '@/components/qr-destination-controls';
 import {
   DEFAULT_QR_UI_DESIGN,
   QrDesignControls,
-  QR_TEMPLATES,
   type QrDesignState,
 } from '@/components/qr-design-controls';
 
 const DRAFT_STORAGE_KEY = 'puntaqui.qr-draft.v2';
-const PLACEHOLDER_QR_PAYLOAD = 'https://puntaqui.it/';
+const PLACEHOLDER_QR_PAYLOAD = 'Anteprima PuntaQui';
 
 interface StoredDraft {
   title: string;
@@ -137,6 +138,7 @@ export function CreateLinkWorkspace({
   const [smartPanelOpen, setSmartPanelOpen] = useState(preferSmart);
   const [slugAvailability, setSlugAvailability] = useState<SlugAvailability>('idle');
   const [downloadError, setDownloadError] = useState('');
+  const [format, setFormat] = useState<'png' | 'svg'>('png');
   const [downloadingFormat, setDownloadingFormat] = useState<'png' | 'svg' | null>(null);
   const deferredSlug = useDeferredValue(slug);
   const staticPayload = useMemo(
@@ -151,8 +153,9 @@ export function CreateLinkWorkspace({
   const destinationUrl = destinationFields.url;
   const destinationOption =
     DESTINATION_OPTIONS.find((option) => option.id === destinationType) ?? DESTINATION_OPTIONS[0]!;
-  const templateName =
-    QR_TEMPLATES.find((candidate) => candidate.id === templateId)?.name ?? 'Personalizzato';
+  const isWifi = destinationType === 'wifi';
+  const dynamicQr = authenticated || preferSmart;
+  const generic = initialType === 'url' && !modelLink && !preferSmart;
   const slugValid = validateSlug(slug).ok;
   const urlValid = destinationOption.smartEligible && staticPayload !== null;
   const staticReady = staticPayload !== null;
@@ -318,45 +321,39 @@ export function CreateLinkWorkspace({
   }
   return (
     <main className="shell create-workspace">
-      <header className="workspace-heading">
-        <h1>{heading}</h1>
-        <p className="lead">
-          {intro ??
-            (authenticated
-              ? 'Scegli un indirizzo breve. Dopo il salvataggio potrai pubblicare il QR e cambiare la destinazione.'
-              : 'Scarica un QR statico gratis. Il contenuto resta nel browser e sarà fisso dopo la stampa.')}
+      {error !== undefined && (
+        <p className="notice" role="alert">
+          {error}
         </p>
-        <div className="creator-shortcuts">
-          {authenticated || preferSmart ? (
-            <Link href="/generatore-qr-code-gratis">Voglio un QR statico</Link>
-          ) : (
-            <>
-              <Link href="/qr-code-dinamico-gratis">Mi serve un QR modificabile</Link>
-              <a
-                href="#csv"
-                onClick={() => document.getElementById('csv')?.setAttribute('open', '')}
-              >
-                Genera da CSV
-              </a>
-            </>
-          )}
-        </div>
-        {modelLink && (
-          <Link className="btn btn-accent" href={modelLink}>
-            Usa il modello Ristorante
-          </Link>
-        )}
-      </header>
-
-      {error !== undefined && <p className="notice">{error}</p>}
-
+      )}
       <form
         ref={formRef}
         action={authenticated ? createLinkAction : undefined}
         onSubmit={handleSubmit}
-        className="create-grid"
+        className="qr-editor"
       >
-        <div className="create-form-stack" data-dynamic={authenticated}>
+        <div className="editor-fields">
+          <header className="workspace-heading">
+            <h1>
+              {isWifi ? (
+                <>
+                  Condividi il <em>Wi-Fi</em>
+                </>
+              ) : destinationType !== initialType ? (
+                <>
+                  QR per <em>{destinationOption.name}</em>
+                </>
+              ) : (
+                heading
+              )}
+            </h1>
+            {destinationType === initialType && !isWifi && intro && <p className="lead">{intro}</p>}
+            {modelLink && (
+              <Link className="case-action" href={modelLink}>
+                Usa il modello Ristorante <Icon name="arrow" size={18} />
+              </Link>
+            )}
+          </header>
           {authenticated && (
             <section className="form-card">
               <label className="field">
@@ -371,14 +368,6 @@ export function CreateLinkWorkspace({
                   <option value="evento">Evento</option>
                 </select>
               </label>
-              <div className="form-card-heading">
-                <span className="form-step">1</span>
-                <div>
-                  <h2>Informazioni</h2>
-                  <p>Un nome chiaro per ritrovarlo nella dashboard.</p>
-                </div>
-                <Icon name="check" size={19} />
-              </div>
               <label className="field">
                 <span>Nome del QR</span>
                 <input
@@ -395,18 +384,6 @@ export function CreateLinkWorkspace({
           )}
 
           <section className="form-card">
-            <div className="form-card-heading">
-              <span className="form-step">{authenticated ? '2' : '1'}</span>
-              <div>
-                <h2>Destinazione</h2>
-                <p>
-                  {authenticated || preferSmart
-                    ? 'Quale pagina vuoi aprire?'
-                    : 'Cosa vuoi inserire nel QR?'}
-                </p>
-              </div>
-              <Icon name="link" size={19} />
-            </div>
             {authenticated && model && (
               <p>
                 {model === 'ristorante'
@@ -417,7 +394,8 @@ export function CreateLinkWorkspace({
             <QrDestinationControls
               type={destinationType}
               fields={destinationFields}
-              smartMode={authenticated || preferSmart}
+              smartMode={dynamicQr}
+              showPicker={generic}
               onTypeChange={(nextType) => {
                 setDestinationType(nextType);
                 setSmartPanelOpen(preferSmart);
@@ -485,29 +463,13 @@ export function CreateLinkWorkspace({
                 </label>
               </div>
             )}
-            {authenticated && (
-              <div className="option-row">
-                <span className="icon-tile">
-                  <Icon name="calendar" />
-                </span>
-                <div>
-                  <strong>Programmazione</strong>
-                  <p>Inclusa gratuitamente. Si configura dopo la creazione.</p>
-                </div>
-                <span className="option-status">Incluso</span>
-              </div>
-            )}
           </section>
 
-          <section className="form-card">
-            <div className="form-card-heading">
-              <span className="form-step">{authenticated ? '3' : '2'}</span>
-              <div>
-                <h2 id="aspetto">Aspetto</h2>
-                <p>Scegli un modello o modifica colori e forme.</p>
-              </div>
-              <Icon name="pen" size={19} />
-            </div>
+          <details className="editor-options" id="aspetto">
+            <summary>Altre opzioni</summary>
+            {isWifi && (
+              <WifiOptions fields={destinationFields} onFieldsChange={setDestinationFields} />
+            )}
             {customizationAllowed ? (
               <QrDesignControls
                 design={design}
@@ -532,38 +494,7 @@ export function CreateLinkWorkspace({
                 </Link>
               </div>
             )}
-            <div className="qr-logo-locked">
-              <span className="destination-icon">
-                <Icon name="package" size={18} />
-              </span>
-              <div>
-                <strong>Logo al centro</strong>
-                <p>
-                  {authenticated
-                    ? 'Potrai caricarlo subito dopo il salvataggio, con verifica automatica della leggibilità.'
-                    : 'Richiede un account: il file viene ricodificato e verificato prima del download.'}
-                </p>
-              </div>
-              <span className="option-status">Dopo</span>
-            </div>
-          </section>
-
-          {authenticated && (
-            <section className="form-card form-card-compact">
-              <div className="form-card-heading">
-                <span className="form-step">4</span>
-                <div>
-                  <h2>Salva</h2>
-                  <p>Il QR nasce come bozza e viene pubblicato solo dopo le verifiche.</p>
-                </div>
-                <Icon name="shield" size={19} />
-              </div>
-            </section>
-          )}
-
-          <a className="btn btn-ghost preview-return" href="#risultato">
-            Torna all’anteprima
-          </a>
+          </details>
           <input type="hidden" name="foreground" value={design.foreground} />
           <input type="hidden" name="background" value={design.background} />
           <input type="hidden" name="moduleShape" value={design.moduleShape} />
@@ -573,82 +504,11 @@ export function CreateLinkWorkspace({
           <input type="hidden" name="borderRadius" value={design.borderRadius} />
           <input type="hidden" name="frameText" value={design.frameText} />
           <input type="hidden" name="resumeDraft" value={resumeDraft ? '1' : '0'} />
-        </div>
-
-        <aside id="risultato" className="live-preview-card">
-          <header>
-            <div>
-              <h2>
-                {authenticated
-                  ? 'Il tuo QR dinamico'
-                  : preferSmart
-                    ? 'Il tuo link breve'
-                    : 'Il tuo QR statico'}
-              </h2>
-            </div>
-            <a className="preview-jump" href="#aspetto">
-              Personalizza
-            </a>
-          </header>
-          <div className="preview-stage">
-            {!hasContent && (
-              <span className="preview-hint">
-                {authenticated || preferSmart ? 'Scegli un URL breve' : 'Inserisci il contenuto'}
-              </span>
-            )}
-            <div
-              className="print-preview"
-              data-placeholder={!hasContent}
-              style={{ background: design.background }}
-            >
-              {previewUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={previewUrl} alt="Anteprima del QR in creazione" />
-              ) : (
-                <p role="alert">Riduci il contenuto o aumenta il contrasto.</p>
-              )}
-              <span style={{ color: design.foreground }}>
-                {authenticated || preferSmart
-                  ? `${host}/${slug || 'il-tuo-link'}`
-                  : destinationOption.name}
-              </span>
-            </div>
-          </div>
-          <dl className="preview-summary">
-            <div>
-              <dt>Tipo</dt>
-              <dd>{authenticated || preferSmart ? 'QR dinamico' : 'QR statico'}</dd>
-            </div>
-            <div>
-              <dt>Modello</dt>
-              <dd>{templateName}</dd>
-            </div>
-            <div>
-              <dt>Stato</dt>
-              <dd>
-                {!hasContent
-                  ? 'Da completare'
-                  : !previewUrl
-                    ? 'Da correggere'
-                    : authenticated || preferSmart
-                      ? 'Bozza'
-                      : 'Pronto'}
-              </dd>
-            </div>
-          </dl>
           {authenticated ? (
             <>
-              <div className="validation-list">
-                <span data-valid={title.trim() !== ''}>
-                  <Icon name="check" size={15} /> Nome
-                </span>
-                <span data-valid={slugValid}>
-                  <Icon name="check" size={15} /> URL breve
-                </span>
-                <span data-valid={urlValid}>
-                  <Icon name="check" size={15} /> Destinazione
-                </span>
-              </div>
+              <p className="editor-note">
+                Salva la bozza per aggiungere un logo, impostare gli orari o pubblicare il QR.
+              </p>
               <button type="submit" className="btn btn-accent btn-wide" disabled={!smartReady}>
                 Salva il QR <Icon name="arrow" size={17} />
               </button>
@@ -657,76 +517,48 @@ export function CreateLinkWorkspace({
             <>
               {!preferSmart && (
                 <>
-                  {!staticReady ? (
-                    <button type="button" className="btn btn-accent btn-wide" disabled>
-                      Inserisci una destinazione
+                  <div className="editor-download">
+                    <button
+                      type="button"
+                      className="btn btn-accent"
+                      disabled={!staticReady || !previewUrl || downloadingFormat !== null}
+                      onClick={() => void downloadStaticQr(format)}
+                    >
+                      <Icon name="download" />
+                      {downloadingFormat ? 'Preparo il QR…' : 'Scarica il QR'}
                     </button>
-                  ) : (
-                    <div className="static-download-actions">
-                      <button
-                        type="button"
-                        className="btn btn-accent btn-wide"
-                        disabled={!previewUrl || downloadingFormat !== null}
-                        onClick={() => void downloadStaticQr('png')}
-                      >
-                        {downloadingFormat === 'png' ? 'Preparo il PNG...' : 'Scarica PNG'}{' '}
-                        <Icon name="arrow" size={17} />
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-wide"
-                        disabled={!previewUrl || downloadingFormat !== null}
-                        onClick={() => void downloadStaticQr('svg')}
-                      >
-                        {downloadingFormat === 'svg' ? 'Preparo lo SVG...' : 'Scarica SVG'}
-                      </button>
-                    </div>
-                  )}
+                    <select
+                      aria-label="Formato di download"
+                      value={format}
+                      disabled={downloadingFormat !== null}
+                      onChange={(event) => setFormat(event.target.value === 'svg' ? 'svg' : 'png')}
+                    >
+                      <option value="png">PNG</option>
+                      <option value="svg">SVG</option>
+                    </select>
+                  </div>
                   {downloadError && <p role="alert">{downloadError}</p>}
-                  <p className="preview-save-note">
-                    PNG per schermi e documenti. SVG per la stampa.
-                  </p>
                 </>
               )}
               {destinationOption.smartEligible && !smartPanelOpen ? (
-                <section className="smart-upgrade-prompt">
-                  <strong>Vuoi cambiare la destinazione in futuro?</strong>
-                  <p>
-                    Crea un QR dinamico gratuito prima di stampare. Potrai aggiornare il link e
-                    vedere quante volte viene aperto.
-                  </p>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-wide"
-                    disabled={!urlValid}
-                    onClick={openSmartPanel}
-                  >
-                    Crea un QR dinamico <Icon name="arrow" size={17} />
-                  </button>
-                </section>
+                <button
+                  type="button"
+                  className="upgrade-link"
+                  disabled={!urlValid}
+                  onClick={openSmartPanel}
+                >
+                  Crea un QR dinamico <Icon name="arrow" size={17} />
+                </button>
               ) : destinationOption.smartEligible ? (
                 <section className="smart-upgrade-panel" aria-live="polite">
-                  <header>
-                    <div>
-                      <h3>Scegli il tuo URL PuntaQui</h3>
-                    </div>
-                    <button
-                      type="button"
-                      hidden={preferSmart}
-                      onClick={() => setSmartPanelOpen(false)}
-                    >
-                      Chiudi
-                    </button>
-                  </header>
-                  <div className="smart-route-visual" aria-label="Percorso del nuovo QR dinamico">
-                    <span>{preferSmart ? 'QR dinamico' : 'QR nuovo'}</span>
-                    <Icon name="arrow" size={15} />
-                    <strong>
-                      {host}/{slug || 'menu'}
-                    </strong>
-                    <Icon name="arrow" size={15} />
-                    <span className="route-destination">{destinationUrl}</span>
-                  </div>
+                  {!preferSmart && (
+                    <header>
+                      <h3>QR nuovo</h3>
+                      <button type="button" onClick={() => setSmartPanelOpen(false)}>
+                        Chiudi
+                      </button>
+                    </header>
+                  )}
                   <label className="field">
                     <span>URL breve</span>
                     <span className="input-prefix">
@@ -766,22 +598,56 @@ export function CreateLinkWorkspace({
                   </button>
                 </section>
               ) : (
-                <section className="static-purpose-note">
-                  <strong>Questo QR resta statico.</strong>
-                  <p>
-                    Il browser genera il codice sul tuo dispositivo. Chiunque lo scansioni può
-                    leggerne il contenuto.
-                  </p>
-                </section>
+                <p className="editor-note">
+                  {isWifi ? (
+                    destinationFields.wifiSecurity === 'nopass' ? (
+                      'Rete senza password. Il QR viene creato su questo dispositivo.'
+                    ) : (
+                      'La password resta sul tuo dispositivo. Chi vede il QR può leggerla.'
+                    )
+                  ) : (
+                    <>
+                      <span>Questo QR resta statico.</span> Il contenuto rimane nel browser.
+                    </>
+                  )}
+                </p>
               )}
             </>
           )}
-          <Link href={authenticated || loggedIn ? '/dashboard' : '/'} className="preview-cancel">
-            Annulla
-          </Link>
+        </div>
+        <aside id="risultato" className="editor-result" aria-label="Anteprima">
+          <QrTicket
+            badge={dynamicQr ? 'arrow' : destinationOption.icon}
+            label={
+              dynamicQr
+                ? host + '/' + (slug || 'il-tuo-link')
+                : isWifi && destinationFields.ssid.trim()
+                  ? destinationFields.ssid
+                  : destinationOption.name
+            }
+            pending={!hasContent}
+          >
+            {previewUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={previewUrl} alt="Anteprima del QR in creazione" />
+            ) : (
+              <p role="alert">Riduci il contenuto o aumenta il contrasto.</p>
+            )}
+          </QrTicket>
         </aside>
       </form>
-      {!authenticated && !preferSmart && <BulkQr design={design} />}
+      <div className="editor-links">
+        {dynamicQr ? (
+          <Link href="/generatore-qr-code-gratis">Crea un QR statico</Link>
+        ) : (
+          <>
+            {!generic && <Link href="/generatore-qr-code-gratis">Altri tipi di QR</Link>}
+            <Link href="/qr-code-dinamico-gratis">Come funziona il QR dinamico</Link>
+            <BulkQr design={design} />
+          </>
+        )}
+        {authenticated && <Link href="/dashboard">Torna alla dashboard</Link>}
+      </div>
     </main>
   );
 }

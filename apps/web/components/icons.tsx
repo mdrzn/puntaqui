@@ -2,6 +2,10 @@ import type { ReactNode } from 'react';
 
 export type IconName =
   | 'arrow'
+  | 'wifi'
+  | 'eye'
+  | 'lock'
+  | 'download'
   | 'calendar'
   | 'chart'
   | 'check'
@@ -25,6 +29,12 @@ export type IconName =
 
 const paths: Record<IconName, ReactNode> = {
   arrow: <path d="m9 6 6 6-6 6M4 12h11" />,
+  wifi: (
+    <path d="M2 8a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0m-9.6 3.8a5 5 0 0 1 6.2 0M12 19h.01" />
+  ),
+  eye: <path d="M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0" />,
+  lock: <path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3" />,
+  download: <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />,
   calendar: <path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z" />,
   chart: <path d="M5 19V9m5 10V5m5 14v-7m5 7V3M3 21h19" />,
   check: <path d="m5 12 4 4L19 6" />,

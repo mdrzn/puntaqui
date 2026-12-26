@@ -7,8 +7,8 @@ export const metadata = { title: 'Programmazione oraria' };
 export default async function SchedulingPage() {
   const qrSvg = renderQrSvg('https://pqui.it/aperitivo?src=qr', {
     ...DEFAULT_QR_DESIGN,
-    foreground: '#1b1813',
-    background: '#fffdf7',
+    foreground: '#172045',
+    background: '#ffffff',
   });
 
   return (

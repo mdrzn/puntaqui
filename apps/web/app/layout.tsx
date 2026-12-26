@@ -2,17 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 
-const inter = localFont({
-  src: './fonts/inter-latin-wght-normal.woff2',
-  weight: '100 900',
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const manrope = localFont({
-  src: './fonts/manrope-latin-wght-normal.woff2',
-  weight: '200 800',
-  variable: '--font-manrope',
+const baloo = localFont({
+  src: './fonts/baloo-2-latin-wght-normal.woff2',
+  weight: '400 800',
+  variable: '--font-baloo',
   display: 'swap',
 });
 
@@ -32,13 +25,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#fbf8f1',
+  themeColor: '#ffffff',
   colorScheme: 'light',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="it" className={baloo.variable}>
       <body>{children}</body>
     </html>
   );

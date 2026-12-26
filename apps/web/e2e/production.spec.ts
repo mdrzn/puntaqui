@@ -469,13 +469,16 @@ test.describe.serial('production browser workflow', () => {
     await expect
       .poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth))
       .toBeGreaterThan(0);
-    await expect(page.getByRole('button', { name: 'Inserisci una destinazione' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Scarica il QR' })).toBeDisabled();
 
     const initialPreviewSource = await preview.getAttribute('src');
+    await page.getByText('Altre opzioni', { exact: true }).click();
     await page.getByRole('button', { name: 'Moduli a punti' }).click();
     await page.getByLabel('Scegli il colore dello sfondo').fill('#2effb9');
     await page.locator('.switch-control').click();
-    await expect(page.getByRole('checkbox', { name: 'Attiva' })).not.toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'Attiva' })).toBeChecked();
+    await page.locator('.switch-control').click();
+    await expect(page.getByRole('checkbox', { name: 'Disattivata' })).not.toBeChecked();
     await expect
       .poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth))
       .toBeGreaterThan(0);
@@ -485,15 +488,16 @@ test.describe.serial('production browser workflow', () => {
     await page.getByRole('option', { name: /Email/ }).click();
     await page.getByLabel('Indirizzo email').fill('prenotazioni@example.com');
     await page.getByLabel('Oggetto (facoltativo)').fill('Prenotazione');
-    await expect(page.getByRole('button', { name: /Scarica PNG/ })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Scarica il QR' })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'Crea un QR dinamico' })).toHaveCount(0);
     await expect(page.getByText('Questo QR resta statico.')).toBeVisible();
 
     await page.locator('.destination-picker-trigger').click();
     await page.getByRole('option', { name: /Rete Wi-Fi/ }).click();
-    await page.getByLabel('Nome rete (SSID)').fill('PuntaQui Ospiti');
+    await page.getByLabel('Nome della rete').fill('PuntaQui Ospiti');
     await page.getByLabel('Password', { exact: true }).fill('password-di-prova');
-    await expect(page.getByRole('button', { name: /Scarica SVG/ })).toBeEnabled();
+    await page.getByLabel('Formato di download').selectOption('svg');
+    await expect(page.getByRole('button', { name: 'Scarica il QR' })).toBeEnabled();
     await expect(preview).toBeVisible();
     await expect
       .poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth))
@@ -509,13 +513,14 @@ test.describe.serial('production browser workflow', () => {
     await expect(page.getByRole('heading', { name: 'Crea un nuovo QR' })).toBeVisible();
 
     await page.getByLabel('URL di destinazione').fill('https://example.com/anonymous');
-    const pngDownload = page.getByRole('button', { name: /Scarica PNG/ });
-    const svgDownload = page.getByRole('button', { name: /Scarica SVG/ });
-    await expect(pngDownload).toBeVisible();
-    await expect(svgDownload).toBeVisible();
-    const [png] = await Promise.all([page.waitForEvent('download'), pngDownload.click()]);
+    const downloadButton = page.getByRole('button', { name: 'Scarica il QR' });
+    const format = page.getByLabel('Formato di download');
+    await expect(downloadButton).toBeVisible();
+    await expect(format).toHaveValue('png');
+    const [png] = await Promise.all([page.waitForEvent('download'), downloadButton.click()]);
     expect(decodePng(await readFile(await png.path()))).toBe('https://example.com/anonymous');
-    const [svgFile] = await Promise.all([page.waitForEvent('download'), svgDownload.click()]);
+    await format.selectOption('svg');
+    const [svgFile] = await Promise.all([page.waitForEvent('download'), downloadButton.click()]);
     const staticSvg = await readFile(await svgFile.path(), 'utf8');
     expect(decodePng(rasterizeSvg(staticSvg, 512))).toBe('https://example.com/anonymous');
 
@@ -631,9 +636,10 @@ test('static tools generate locally and open the expected chat or contact', asyn
       await page.getByLabel('Nome completo').fill('local-test');
       await page.getByLabel('Email del contatto').fill('demo@example.test');
     }
+    await page.getByLabel('Formato di download').selectOption('svg');
     const [file] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Scarica SVG' }).click(),
+      page.getByRole('button', { name: 'Scarica il QR' }).click(),
     ]);
     const data = decodePng(rasterizeSvg(await readFile(await file.path(), 'utf8'), 512));
     expect(data).toContain(
@@ -682,4 +688,48 @@ test('restaurant demo connects every hour to its menu and the same QR', async ({
   await expect(page.locator('main h1')).toContainText('ristorante');
   await page.locator('main').getByText('Registrati gratis').click();
   await expect(page).toHaveURL(/modello=ristorante/);
+});
+
+test('mobile Wi-Fi editor keeps credentials local and exports a readable QR', async ({ page }) => {
+  const leaks: string[] = [];
+  page.on('request', (req) => {
+    if (req.url().startsWith('http') && (req.url() + req.postData()).includes('wifi-local-test'))
+      leaks.push(req.url());
+  });
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto('/qr-code-wifi');
+  await expect(page.getByRole('heading', { name: 'Condividi il Wi-Fi' })).toBeVisible();
+  const password = page.getByLabel('Password', { exact: true });
+  await page.getByLabel('Nome della rete').fill('Ospiti');
+  await expect(password).toHaveAttribute('type', 'password');
+  await password.fill('wifi-local-test');
+  await page.getByRole('button', { name: 'Mostra password' }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Nascondi password' }).click();
+  await expect(password).toHaveAttribute('type', 'password');
+  await page.getByText('Altre opzioni', { exact: true }).click();
+  await page.getByLabel('Rete nascosta').check();
+  await expectNoHorizontalPageOverflow(page);
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Scarica il QR' }).click(),
+  ]);
+  expect(decodePng(await readFile(await file.path()))).toBe(
+    'WIFI:T:WPA;S:Ospiti;P:wifi-local-test;H:true;;',
+  );
+  await page.getByLabel('Sicurezza della rete').selectOption('nopass');
+  await expect(password).toHaveCount(0);
+  await page.getByLabel('Formato di download').selectOption('svg');
+  const [open] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Scarica il QR' }).click(),
+  ]);
+  expect(decodePng(rasterizeSvg(await readFile(await open.path(), 'utf8'), 512))).toBe(
+    'WIFI:T:nopass;S:Ospiti;P:;H:true;;',
+  );
+  expect(leaks).toEqual([]);
+  for (const slug of ['whatsapp', 'biglietto-da-visita', 'dinamico-gratis']) {
+    await page.goto('/qr-code-' + slug);
+    await expectNoHorizontalPageOverflow(page);
+  }
 });
