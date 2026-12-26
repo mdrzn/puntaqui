@@ -363,7 +363,10 @@ test.describe.serial('production browser workflow', () => {
 
     await destinations.getByText('Aggiungi destinazione').click();
     await destinations.getByLabel('Etichetta', { exact: true }).fill('Menu cena');
-    await destinations.getByLabel('URL', { exact: true }).last().fill('https://example.net/dinner');
+    await destinations
+      .getByLabel('URL', { exact: true })
+      .last()
+      .fill('https://example.net/dinner/menu-speciale-del-ristorante');
     await destinations.getByRole('button', { name: 'Aggiungi' }).click();
     await expect(destinations.getByText('Menu cena', { exact: true })).toBeVisible();
     await approveCurrentDestinations(smartLinkId);
@@ -403,6 +406,12 @@ test.describe.serial('production browser workflow', () => {
     await schedule.getByLabel('Alle (esclusa)').fill('23:59');
     await schedule.getByText('Prova la programmazione').click();
     await expect(schedule.getByLabel('Data da provare')).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 780 });
+    const result = schedule.locator('.schedule-tester-result');
+    await expect(result).toContainText('menu-speciale-del-ristorante');
+    expect(await result.evaluate((box) => box.scrollWidth - box.clientWidth)).toBeLessThanOrEqual(
+      1,
+    );
     await expect(schedule.getByText('Modifiche da salvare')).toBeVisible();
     await schedule.getByRole('button', { name: 'Salva programmazione' }).click();
     await expect(schedule.getByText('Nessuna modifica')).toBeVisible();

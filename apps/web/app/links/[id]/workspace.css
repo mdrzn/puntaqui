@@ -878,6 +878,24 @@ main.shell.manage-area {
   }
 }
 @media (max-width: 380px) {
+  .manage-area .schedule-time-grid input[type='time'] {
+    padding-inline: 0.4rem;
+    font-size: 0.95rem;
+  }
+  .manage-area .edit-code svg {
+    display: none;
+  }
+  .manage-area .edit-code {
+    font-size: 0.875rem;
+  }
+  .manage-area .schedule-rule-editor .card-heading h3 {
+    font-size: 1.08rem;
+    line-height: 1.1;
+  }
+  .manage-area .schedule-rule-editor .card-heading {
+    gap: 0.6rem;
+  }
+
   .manage-bar .wordmark + a {
     white-space: nowrap;
   }

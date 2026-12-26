@@ -1943,6 +1943,8 @@ section.block > h2 {
 
 .schedule-tester-result {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   padding: 0.8rem;
   border: 1px solid var(--line);
   border-radius: 10px;
