@@ -1,0 +1,32 @@
+{
+  "name": "puntaqui",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.1.0",
+  "description": "PuntaQui — link brevi e QR dinamici",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "packageManager": "pnpm@10.2.1",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "typecheck": "pnpm -r run typecheck",
+    "format:check": "prettier --check \"{apps,packages}/**/*.{ts,tsx,css,json}\" \"*.{ts,json,mjs}\"",
+    "lint:code": "eslint apps packages *.ts",
+    "lint": "pnpm format:check && pnpm lint:code",
+    "format": "prettier --write \"{apps,packages}/**/*.{ts,tsx,css,json}\" \"*.{ts,json,mjs}\"",
+    "browser:install": "PLAYWRIGHT_BROWSERS_PATH=./playwright/.cache playwright install chromium",
+    "test:unit": "pnpm -r --workspace-concurrency=1 --filter=!@puntaqui/web run test",
+    "test:browser": "pnpm build && playwright test",
+    "test": "pnpm test:unit && pnpm test:browser",
+    "db:migrate": "pnpm --filter @puntaqui/db run migrate",
+    "db:seed": "pnpm --filter @puntaqui/db run seed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.1",
+    "prettier": "^3.6.2"
+  }
+}

@@ -1,0 +1,184 @@
+.home :global(.v2-account-nav > a:not(.v2-button)) {
+  display: inline-flex;
+}
+.home :global(.v2-hero-copy small) {
+  display: block;
+  margin-top: 1rem;
+  color: var(--v2-ink-soft);
+  font-size: 0.88rem;
+}
+.home :global(.v2-hero) {
+  min-height: 0;
+  padding-block: clamp(2rem, 5vw, 5rem);
+}
+.home :global(.v2-hero h1) {
+  margin-top: 0;
+  max-width: none;
+}
+.home :global(.v2-qr-card) {
+  width: min(94%, 23rem);
+  padding: 1rem 1.25rem 1.25rem;
+  animation: none;
+}
+.home :global(.scan) {
+  display: grid;
+  justify-items: center;
+  text-decoration: none;
+  color: var(--v2-ink);
+  font-weight: 750;
+}
+.home :global(.scan svg) {
+  display: block;
+  width: min(220px, 100%);
+  height: auto;
+}
+.home :global(.v2-qr-card > span) {
+  font-size: 0.82rem;
+  margin-top: 0.2rem;
+}
+.home :global(.simulator) {
+  margin-top: 1.1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--v2-line);
+}
+.home :global(.simulator [role='group']) {
+  display: flex;
+  padding: 4px;
+  background: #f3efe6;
+  border-radius: 12px;
+  margin: 0.55rem 0 0.65rem;
+}
+.home :global(.simulator button) {
+  flex: 1;
+  border: 0;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  padding: 0.65rem 0;
+  font-weight: 650;
+  color: var(--v2-ink);
+  background: transparent;
+  cursor: pointer;
+}
+.home :global(.simulator button:hover) {
+  background: white;
+}
+.home :global(.simulator button[aria-pressed='true']) {
+  color: white;
+  background: var(--v2-ink);
+}
+.home :global(#example) {
+  color: #be211c;
+  font-weight: 750;
+  text-decoration: none;
+}
+.home :global(#example:hover),
+.home :global(.scan:hover span) {
+  text-decoration: underline;
+}
+.home :global(.v2-moments) {
+  grid-template-columns: repeat(3, 1fr);
+}
+.home :global(.more) {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+.home :global(.v3-cta-card) {
+  min-height: auto;
+}
+.home :global(.v3-table td) {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .home :global(.v2-hero) {
+    gap: 1rem;
+  }
+  .home :global(.v2-hero-visual) {
+    min-height: 30rem;
+  }
+  .home :global(.v2-hero-copy) {
+    max-width: 38rem;
+    margin: auto;
+  }
+  .home :global(.v2-shape) {
+    width: 50%;
+  }
+  .home :global(.v2-shape-amber) {
+    left: 8%;
+  }
+  .home :global(.v2-qr-card) {
+    width: min(89%, 23rem);
+    padding: 0.8rem;
+  }
+  .home :global(.scan svg) {
+    width: 180px;
+  }
+}
+@media (max-width: 640px) {
+  .home :global(.v2-hero) {
+    padding-block: 2rem 1rem;
+    gap: 0.5rem;
+  }
+  .home :global(.v2-hero-copy small) {
+    font-size: 0.8rem;
+  }
+  .home :global(.v2-hero-copy > p) {
+    line-height: 1.5;
+  }
+  .home :global(.v2-actions) {
+    margin-top: 1.2rem;
+    gap: 0.6rem;
+  }
+  .home :global(.v2-qr-card > span) {
+    font-size: 0.75rem;
+  }
+  .home :global(.v2-hero-visual) {
+    min-height: 28rem;
+  }
+  .home :global(.v2-moments) {
+    grid-template-columns: 1fr;
+  }
+  .home :global(.v3-table :is(td, th)) {
+    padding: 0.75rem 0.4rem;
+    font-size: 0.8rem;
+  }
+  .home :global(.v2-account-nav) {
+    gap: 0.65rem;
+  }
+}
+@media (max-width: 640px) {
+  .home :global(.v3-table td:nth-child(3)::before) {
+    content: 'QR dinamico';
+  }
+  .home :global(.v2-photo-frame) {
+    scroll-snap-type: x mandatory;
+  }
+  .home :global(.v2-photo-frame > img) {
+    width: 300% !important;
+    min-width: 0 !important;
+  }
+  .home :global(.v2-photo-labels a) {
+    scroll-snap-align: start;
+  }
+  .home :global(.v2-analytics-head span) {
+    display: inline-block;
+    font-size: 0.68rem;
+  }
+}
+
+.contact {
+  text-align: center;
+  padding: 2rem 0 3rem;
+}
+.contact a {
+  color: var(--v2-coral-deep);
+  font-weight: 700;
+}
+.home :global(.scan svg) {
+  width: 220px;
+  height: auto;
+}
+@media (max-width: 900px) {
+  .home :global(.scan svg) {
+    width: 180px;
+  }
+}

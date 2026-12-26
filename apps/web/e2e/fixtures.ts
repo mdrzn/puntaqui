@@ -1,0 +1,15 @@
+export const E2E_USER = {
+  id: '00000000-0000-4000-8000-000000000101',
+  email: 'invited@example.test',
+  password: 'ProductionTest!123',
+  workspaceId: '00000000-0000-4000-8000-000000000201',
+} as const;
+
+export const E2E_FOREIGN = {
+  userId: '00000000-0000-4000-8000-000000000102',
+  workspaceId: '00000000-0000-4000-8000-000000000202',
+  smartLinkId: '00000000-0000-4000-8000-000000000401',
+} as const;
+
+export const E2E_REDIRECT_HOST_ID = '00000000-0000-4000-8000-000000000301';
+export const E2E_FREE_REDIRECT_HOST_ID = '00000000-0000-4000-8000-000000000302';

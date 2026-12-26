@@ -1,0 +1,42 @@
+{
+  "name": "@puntaqui/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx src/migrate.ts",
+    "seed": "tsx src/seed.ts",
+    "repair:demo-destinations": "tsx src/repair-demo-destinations.ts"
+  },
+  "dependencies": {
+    "@puntaqui/analytics": "workspace:^",
+    "@puntaqui/billing": "workspace:^",
+    "@puntaqui/config": "workspace:*",
+    "@puntaqui/contracts": "workspace:*",
+    "@puntaqui/qr": "workspace:^",
+    "@puntaqui/rules": "workspace:^",
+    "@puntaqui/security": "workspace:^",
+    "drizzle-orm": "^0.45.2",
+    "pg": "^8.13.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@puntaqui/testing": "workspace:^",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.11.10",
+    "drizzle-kit": "^0.31.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

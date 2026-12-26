@@ -1,0 +1,1 @@
+ALTER TABLE "workspaces" ADD CONSTRAINT "workspaces_plan_code_check" CHECK ("workspaces"."plan_code" IN ('gratis', 'smart', 'pro', 'agency'));

@@ -1,0 +1,199 @@
+.demo {
+  max-width: 74rem;
+  margin: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+  color: #062d27;
+}
+.demo header,
+.demo nav,
+.scan {
+  display: flex;
+  align-items: center;
+}
+.demo header {
+  justify-content: space-between;
+  padding-block: 1.35rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+.demo header a,
+.demo nav a {
+  text-decoration: none;
+}
+.demo header a:hover,
+.scan a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.demo main {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2rem clamp(2rem, 7vw, 6rem);
+  padding-block: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+.demo section {
+  align-self: end;
+}
+.demo h1 {
+  margin: 0;
+  font:
+    800 clamp(2.35rem, 4vw, 3.8rem)/1.06 var(--font-manrope),
+    sans-serif;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.demo em {
+  font-style: normal;
+  color: #e72d23;
+}
+.demo section p {
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
+  line-height: 1.55;
+  color: #455e59;
+  margin: 1.25rem 0;
+}
+.demo nav {
+  padding: 4px;
+  background: #eee9df;
+  border-radius: 15px;
+  gap: 3px;
+}
+.demo nav a {
+  padding: 0.86rem 0;
+  text-align: center;
+  flex: 1;
+  font-size: clamp(0.78rem, 1.45vw, 1rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border-radius: 11px;
+}
+.demo nav a:hover {
+  background: white;
+}
+.demo nav a[aria-current] {
+  background: #062d27;
+  color: white;
+}
+.demo article {
+  grid-column: 2;
+  grid-row: 1/3;
+  position: relative;
+  background: #fffefa;
+  text-align: center;
+  padding: clamp(1.3rem, 3vw, 2.6rem);
+  border: 1px solid #dfdacd;
+  border-radius: 22px;
+  box-shadow:
+    0 15px 44px #062d2710,
+    6px 6px #f6df9f;
+}
+.sign {
+  display: inline-grid;
+  place-items: center;
+  background: #ffedc7;
+  width: 3.3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.demo article h2 {
+  margin: 0.75rem 0 0.3rem;
+  font-size: clamp(1.6rem, 2.6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.demo article p,
+.demo article small,
+.demo li span {
+  color: #516762;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin: 0;
+}
+.demo article small {
+  font-size: 0.82rem;
+}
+.demo ul {
+  list-style: none;
+  padding: 0;
+  margin: 1.6rem 0 1.25rem;
+  border-block: 1px dashed #c3bbac;
+}
+.demo li {
+  display: grid;
+  text-align: left;
+  grid-template-columns: 1fr auto;
+  gap: 0.22rem 0.7rem;
+  padding-block: 1.15rem;
+  line-height: 1.35;
+}
+.demo li + li {
+  border-top: 1px solid var(--line);
+}
+.demo li span {
+  grid-column: 1/-1;
+}
+.next {
+  align-self: start;
+}
+.scan {
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.scan svg {
+  display: block;
+  width: 6rem;
+  height: auto;
+  border-radius: 8px;
+}
+.scan p {
+  color: #455e59;
+  line-height: 1.5;
+  margin: 0.25rem 0 0;
+  font-size: 0.93rem;
+}
+@media (max-width: 800px) {
+  .demo {
+    max-width: 36rem;
+  }
+  .demo main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.4rem;
+    padding: 1.65rem 0 3rem;
+  }
+  .demo section,
+  .next {
+    align-self: stretch;
+  }
+  .demo h1 {
+    font-size: clamp(1.9rem, 7vw, 2.5rem);
+  }
+  .demo section p {
+    margin: 0.8rem 0 1rem;
+    font-size: 0.94rem;
+  }
+  .demo header {
+    padding-block: 0.8rem;
+  }
+  .demo article {
+    padding: 1.35rem 1.15rem;
+  }
+  .sign {
+    display: none;
+  }
+  .demo article h2 {
+    margin-top: 0;
+  }
+  .demo li {
+    padding-block: 0.85rem;
+  }
+  .demo ul {
+    margin: 1rem 0;
+  }
+  .next > a {
+    width: 100%;
+  }
+}

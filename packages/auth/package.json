@@ -1,0 +1,31 @@
+{
+  "name": "@puntaqui/auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "set-password": "tsx src/set-password.ts",
+    "verify-email": "tsx src/verify-email.ts"
+  },
+  "dependencies": {
+    "@puntaqui/db": "workspace:*",
+    "drizzle-orm": "^0.45.2"
+  },
+  "devDependencies": {
+    "@puntaqui/config": "workspace:^",
+    "@puntaqui/testing": "workspace:*",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

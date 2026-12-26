@@ -1,0 +1,40 @@
+{
+  "name": "@puntaqui/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 4100",
+    "build": "next build --webpack",
+    "start": "next start -p 4100 -H 127.0.0.1",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "playwright test --config=../../playwright.config.ts"
+  },
+  "dependencies": {
+    "@js-temporal/polyfill": "^0.5.1",
+    "@puntaqui/auth": "workspace:*",
+    "@puntaqui/billing": "workspace:*",
+    "@puntaqui/config": "workspace:*",
+    "@puntaqui/contracts": "workspace:*",
+    "@puntaqui/db": "workspace:*",
+    "@puntaqui/qr": "workspace:^",
+    "@puntaqui/rules": "workspace:*",
+    "@puntaqui/security": "workspace:*",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/papaparse": "^5.5.3",
+    "drizzle-orm": "^0.45.2",
+    "fflate": "^0.8.4",
+    "next": "^16.3.1",
+    "papaparse": "^5.7.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "@puntaqui/testing": "workspace:*",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.3"
+  }
+}
