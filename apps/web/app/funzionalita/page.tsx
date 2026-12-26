@@ -26,7 +26,7 @@ const PILLARS = [
   },
   {
     href: '/analytics',
-    title: 'Analytics',
+    title: 'Statistiche',
     text: 'Scansioni, andamento giornaliero e provenienza, senza cookie e senza salvare indirizzi IP.',
   },
   {
@@ -49,14 +49,9 @@ export default async function FeaturesPage() {
         {PILLARS.map((pillar) => (
           <div key={pillar.href}>
             <h3>
-              <Link href={pillar.href}>{pillar.title}</Link>
+              <Link href={pillar.href}>{pillar.title} →</Link>
             </h3>
             <p>{pillar.text}</p>
-            <p style={{ marginTop: '0.6rem' }}>
-              <Link href={pillar.href} className="hint">
-                Approfondisci →
-              </Link>
-            </p>
           </div>
         ))}
       </div>

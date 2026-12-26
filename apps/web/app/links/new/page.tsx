@@ -1,6 +1,6 @@
 import { loadEnv } from '@puntaqui/config';
 import { getSession } from '@/lib/auth';
-import { AppHeader, SiteHeader } from '@/components/site';
+import { AppHeader, SiteHeader, SiteFooter, AccountFooter } from '@/components/site';
 import { CreateLinkWorkspace } from '@/components/create-link-workspace';
 
 export const metadata = { title: 'Crea QR' };
@@ -27,14 +27,19 @@ export default async function NewLinkPage({
 }) {
   const session = await getSession();
   const { errore, riprendi, modello } = await searchParams;
+  const model = modello === 'ristorante' || modello === 'evento' ? modello : '';
   const env = loadEnv();
   const host = env.premiumRedirectHost;
 
   return (
     <>
-      {session === null ? <SiteHeader creator /> : <AppHeader />}
+      {session === null ? (
+        <SiteHeader creator loginUrl={model ? '/login?modello=' + model : '/login'} />
+      ) : (
+        <AppHeader />
+      )}
       <CreateLinkWorkspace
-        initialModel={modello === 'ristorante' || modello === 'evento' ? modello : ''}
+        initialModel={model}
         host={host}
         authenticated={session !== null}
         customizationAllowed={true}
@@ -43,6 +48,7 @@ export default async function NewLinkPage({
           ? { error: ERROR_MESSAGES[errore] ?? 'Operazione non riuscita.' }
           : {})}
       />
+      {session ? <AccountFooter /> : <SiteFooter />}
     </>
   );
 }

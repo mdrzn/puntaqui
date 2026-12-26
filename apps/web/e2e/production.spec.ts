@@ -202,7 +202,7 @@ test.describe.serial('production browser workflow', () => {
     await expect(
       page.getByRole('heading', { name: 'Tutte le funzioni, senza abbonamento.' }),
     ).toBeVisible();
-    await expect(page.getByText(/250 link non archiviati/)).toBeVisible();
+    await expect(page.locator('#gratuito dd')).toHaveText(['250', '20', '90']);
     await page.goto('/progetto');
     await expect(page.getByRole('heading', { name: 'Come è costruito' })).toBeVisible();
     for (const path of [
@@ -233,6 +233,20 @@ test.describe.serial('production browser workflow', () => {
     await expect(page.getByRole('heading', { name: 'I miei link' })).toBeVisible();
     await page.getByRole('link', { name: 'Nuovo QR dinamico' }).click();
     await expect(page.getByRole('heading', { name: 'Crea un nuovo QR' })).toBeVisible();
+    for (const model of ['evento', 'ristorante']) {
+      await page.goto('/links/new?modello=' + model);
+      const urls = page.locator('main input[type=url]');
+      await expect(urls).toHaveCount(3);
+      expect(await urls.evaluateAll((els) => els.map((el) => el.getAttribute('name')))).toEqual([
+        'firstUrl',
+        'secondUrl',
+        'destinationUrl',
+      ]);
+      await expect(page.locator('input[type=datetime-local]')).toHaveCount(
+        model === 'evento' ? 2 : 0,
+      );
+    }
+
     await page.goto('/dashboard');
     await expect(page.getByRole('heading', { name: 'I miei link' })).toBeVisible();
     await page.getByRole('button', { name: 'Esci' }).click();
@@ -253,7 +267,7 @@ test.describe.serial('production browser workflow', () => {
     try {
       await page.goto('/admin');
       await expect(page.getByRole('heading', { name: 'Operazioni piattaforma' })).toBeVisible();
-      await expect(page.getByRole('heading', { name: /Web Risk:/ })).toBeVisible();
+      await page.locator('summary').filter({ hasText: 'Web Risk' }).click();
       await expect(page.getByText(/Ricontrolli: 0 \/ 60000 tentativi/)).toBeVisible();
       await page.getByLabel(/Cerca utenti/).fill(E2E_USER.email);
       await page.getByRole('button', { name: 'Cerca' }).click();
@@ -437,9 +451,19 @@ test.describe.serial('production browser workflow', () => {
     for (const section of ['panoramica', 'destinazioni', 'programmazione', 'qr', 'impostazioni']) {
       await page.goto(`/links/${smartLinkId}?sezione=${section}`);
       await expect(page.locator('.workspace-tabs')).toBeVisible();
+      expect(
+        await page.locator('.workspace-tabs').evaluate((nav) => nav.scrollWidth - nav.clientWidth),
+      ).toBeLessThanOrEqual(1);
       await expectNoHorizontalPageOverflow(page);
     }
 
+    await page.goto('/dashboard');
+    const search = page.getByRole('searchbox', { name: 'Cerca nei miei link' });
+    await search.fill('browser-test-link');
+    await expect(page.locator('.board-row')).toHaveCount(1);
+    await search.fill('xxxxx-nessun-link');
+    await page.getByRole('button', { name: 'Azzera filtri' }).click();
+    await expect(page.locator('.board-row').first()).toBeVisible();
     await addAnalyticsFixtures(smartLinkId);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(`/links/${smartLinkId}/stats?periodo=7`);
@@ -731,5 +755,43 @@ test('mobile Wi-Fi editor keeps credentials local and exports a readable QR', as
   for (const slug of ['whatsapp', 'biglietto-da-visita', 'dinamico-gratis']) {
     await page.goto('/qr-code-' + slug);
     await expectNoHorizontalPageOverflow(page);
+  }
+});
+
+test('event preview and model work before registration', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Programma 14 giugno/ }).click();
+  await expect(page.getByText('Concerto in cortile')).toBeVisible();
+  await page
+    .locator('#casi')
+    .getByRole('link', { name: /Eventi/ })
+    .click();
+  await expect(page).toHaveURL(/modello=evento/);
+  await page.getByRole('button', { name: /Materiali/ }).click();
+  await expect(page.getByText('Concerto integrale')).toBeVisible();
+  await expect(page.locator('footer')).toHaveCount(1);
+  await page.locator('main').getByText('Accedi').click();
+  await expect(page).toHaveURL(/login.*modello=evento/);
+});
+test('sample periods update the graph, totals and CSV', async ({ page }) => {
+  await page.goto('/analytics');
+  for (const n of [7, 30, 90]) {
+    await page.getByRole('button', { name: n + ' giorni' }).click();
+    const totals = await page.locator('main dd').allTextContents();
+    const csv = decodeURIComponent(
+      (await page.locator('a[download]').getAttribute('href'))!.split(',').slice(1).join(','),
+    );
+    const rows = csv.trim().split('\n').slice(1);
+    expect(rows).toHaveLength(n);
+    const sums = [3, 1, 2].map((col) =>
+      rows.reduce((sum, row) => sum + Number(row.split(',')[col]), 0).toLocaleString('it-IT'),
+    );
+    expect(totals).toEqual(sums);
+    expect(
+      await page
+        .locator('main [role=listitem] > div > span')
+        .first()
+        .evaluate((el) => getComputedStyle(el).position),
+    ).toBe('static');
   }
 });

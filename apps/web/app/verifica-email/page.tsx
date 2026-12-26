@@ -1,3 +1,4 @@
+import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import { confirmEmailAction, resendVerificationEmailAction } from '@/app/actions';
 import { BrandLogo } from '@/components/brand';
@@ -36,63 +37,66 @@ export default async function VerifyEmailPage({
   const session = await getSession();
 
   return (
-    <main className="auth-page shell">
-      <Link href="/" className="wordmark" aria-label="PuntaQui">
-        <BrandLogo />
-      </Link>
-      <section className="auth-card">
-        <h1>Conferma il tuo indirizzo.</h1>
-        {token !== '' ? (
-          <>
-            <p>La conferma abilita la pubblicazione del tuo Smart Link.</p>
-            <form action={confirmEmailAction}>
-              <input type="hidden" name="model" value={params.modello ?? ''} />
-              <input type="hidden" name="token" value={token} />
-              <input type="hidden" name="resumeDraft" value={resumeDraft ? '1' : '0'} />
-              <button type="submit" className="btn btn-accent">
-                Verifica indirizzo email
-              </button>
-            </form>
-          </>
-        ) : (
-          <>
-            <p>
-              {params.inviata === '1'
-                ? 'Ti abbiamo inviato un link valido per 24 ore.'
-                : 'Devi verificare l’indirizzo prima di pubblicare uno Smart Link.'}
-            </p>
-            {status === 'verificata' ? (
-              <p className="notice" style={{ borderLeftColor: 'var(--safe)' }}>
-                Questo indirizzo email è già stato verificato. Puoi accedere e continuare.
+    <>
+      <main className="narrow">
+        <Link href="/" className="wordmark" aria-label="PuntaQui">
+          <BrandLogo />
+        </Link>
+        <section className="auth-card">
+          <h1>Conferma il tuo indirizzo.</h1>
+          {token !== '' ? (
+            <>
+              <p>La conferma abilita la pubblicazione del tuo Smart Link.</p>
+              <form action={confirmEmailAction}>
+                <input type="hidden" name="model" value={params.modello ?? ''} />
+                <input type="hidden" name="token" value={token} />
+                <input type="hidden" name="resumeDraft" value={resumeDraft ? '1' : '0'} />
+                <button type="submit" className="btn btn-accent">
+                  Verifica indirizzo email
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <p>
+                {params.inviata === '1'
+                  ? 'Ti abbiamo inviato un link valido per 24 ore.'
+                  : 'Devi verificare l’indirizzo prima di pubblicare uno Smart Link.'}
               </p>
-            ) : status !== '' ? (
-              <p className="notice notice-error">{ERRORS[status] ?? ERRORS.invio}</p>
-            ) : null}
-            {session !== null && (
-              <>
-                {resumeDraft && (
-                  <p>
-                    Se apri l’email in un’altra scheda, dopo la verifica torna qui e{' '}
-                    <Link href="/links/new?riprendi=1">riprendi il tuo QR</Link>.
-                  </p>
-                )}
-                <form action={resendVerificationEmailAction}>
-                  <input type="hidden" name="model" value={params.modello ?? ''} />
-                  <input type="hidden" name="resumeDraft" value={resumeDraft ? '1' : '0'} />
-                  <button type="submit" className="btn btn-ghost">
-                    Invia di nuovo
-                  </button>
-                </form>
-              </>
-            )}
-            {status === 'verificata' && (
-              <Link href={session === null ? '/login' : '/dashboard'} className="btn btn-accent">
-                {session === null ? 'Accedi' : 'Continua'}
-              </Link>
-            )}
-          </>
-        )}
-      </section>
-    </main>
+              {status === 'verificata' ? (
+                <p className="notice" style={{ borderLeftColor: 'var(--safe)' }}>
+                  Questo indirizzo email è già stato verificato. Puoi accedere e continuare.
+                </p>
+              ) : status !== '' ? (
+                <p className="notice notice-error">{ERRORS[status] ?? ERRORS.invio}</p>
+              ) : null}
+              {session !== null && (
+                <>
+                  {resumeDraft && (
+                    <p>
+                      Se apri l’email in un’altra scheda, dopo la verifica torna qui e{' '}
+                      <Link href="/links/new?riprendi=1">riprendi il tuo QR</Link>.
+                    </p>
+                  )}
+                  <form action={resendVerificationEmailAction}>
+                    <input type="hidden" name="model" value={params.modello ?? ''} />
+                    <input type="hidden" name="resumeDraft" value={resumeDraft ? '1' : '0'} />
+                    <button type="submit" className="btn btn-ghost">
+                      Invia di nuovo
+                    </button>
+                  </form>
+                </>
+              )}
+              {status === 'verificata' && (
+                <Link href={session === null ? '/login' : '/dashboard'} className="btn btn-accent">
+                  {session === null ? 'Accedi' : 'Continua'}
+                </Link>
+              )}
+            </>
+          )}
+        </section>
+      </main>
+      <AccountFooter />
+    </>
   );
 }

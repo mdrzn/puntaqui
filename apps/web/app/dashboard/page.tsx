@@ -1,3 +1,5 @@
+import { LinkBoard } from '@/components/link-board';
+import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import { listScanCounts, listSmartLinks } from '@puntaqui/db';
 import { logoutAction } from '@/app/actions';
@@ -34,7 +36,7 @@ export default async function DashboardPage() {
         </Link>
         <nav>
           {session.user.isPlatformAdmin && <Link href="/admin">Amministrazione</Link>}
-          <Link href="/links/new">Nuovo QR dinamico</Link>
+
           <form action={logoutAction} style={{ display: 'inline' }}>
             <button type="submit" className="btn btn-ghost btn-small">
               Esci
@@ -43,7 +45,14 @@ export default async function DashboardPage() {
         </nav>
       </header>
       <main className="shell">
-        <h1>I miei link</h1>
+        <div className="dashboard-title">
+          <h1>I miei link</h1>
+          {links.length > 0 && (
+            <Link href="/links/new" className="btn btn-accent">
+              Nuovo QR dinamico
+            </Link>
+          )}
+        </div>
 
         <p className="hint">
           {!workspace.emailVerifiedAt && (
@@ -63,7 +72,7 @@ export default async function DashboardPage() {
               stampa.
             </p>
             <Link href="/links/new" className="btn btn-accent">
-              Crea un QR dinamico
+              Nuovo QR dinamico
             </Link>
             <div className="creator-shortcuts">
               <Link href="/links/new?modello=ristorante">Menu con orari</Link>
@@ -72,49 +81,28 @@ export default async function DashboardPage() {
             </div>
           </div>
         ) : (
-          <ul className="board" style={{ marginTop: '1.5rem' }}>
-            {links.map((link) => {
+          <LinkBoard
+            items={links.map((link) => {
               const live = computeLiveState(link.compiledConfig, link.timezone);
-              const isLive = link.status === 'published' && live.kind === 'redirect';
-              return (
-                <li key={link.id}>
-                  <Link href={`/links/${link.id}`} className="board-row">
-                    <div>
-                      <div className="slug">
-                        <small>{link.hostname}/</small>
-                        {link.slug}
-                      </div>
-                      <div className="hint">{link.title}</div>
-                    </div>
-                    <div>
-                      <div className="cell-label">Punta ora a</div>
-                      <div className="now">
-                        <span className={isLive ? 'dot' : 'dot dot-off'} aria-hidden />
-                        <span>{live.activeLabel ?? live.reasonLabel}</span>
-                      </div>
-                    </div>
-                    <div>
-                      <div className="cell-label">Prossimo cambio</div>
-                      <div className="num">
-                        {live.next[0] !== undefined
-                          ? `${live.next[0].whenLabel} → ${live.next[0].destinationLabel}`
-                          : '—'}
-                      </div>
-                      <div className="hint num">
-                        {scanCounts[link.id]?.today ?? 0} scansioni oggi ·{' '}
-                        {scanCounts[link.id]?.last30Days ?? 0} in 30 gg
-                      </div>
-                    </div>
-                    <span className={`tag tag-${link.status}`}>
-                      {STATUS_LABELS[link.status] ?? link.status}
-                    </span>
-                  </Link>
-                </li>
-              );
+              const next = live.next[0];
+              return {
+                id: link.id,
+                title: link.title,
+                slug: link.slug,
+                hostname: link.hostname,
+                status: link.status,
+                statusLabel: STATUS_LABELS[link.status] ?? link.status,
+                live: link.status === 'published' && live.kind === 'redirect',
+                destination: live.activeLabel ?? live.reasonLabel,
+                next: next ? next.whenLabel + ' → ' + next.destinationLabel : '',
+                today: scanCounts[link.id]?.today ?? 0,
+                month: scanCounts[link.id]?.last30Days ?? 0,
+              };
             })}
-          </ul>
+          />
         )}
       </main>
+      <AccountFooter />
     </>
   );
 }

@@ -14,7 +14,6 @@ export function LegalPage({
     <MarketingPage>
       <article className="prose">
         <div className="page-hero" style={{ paddingBlockEnd: '0.5rem' }}>
-          <p className="eyebrow">Note legali</p>
           <h1>{title}</h1>
           <p className="hint">Ultimo aggiornamento: {updated}</p>
         </div>

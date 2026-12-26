@@ -1,3 +1,4 @@
+import { SiteFooter } from '@/components/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DEFAULT_QR_DESIGN, renderQrSvg } from '@puntaqui/qr';
@@ -87,83 +88,86 @@ export default async function RestaurantExamplePage(props: Props) {
     finderShape: 'rounded',
   });
   return (
-    <div className={styles.demo}>
-      <header>
-        <Link href="/" aria-label="PuntaQui">
-          <BrandLogo />
-        </Link>
-        <Link href="/">Torna alla home</Link>
-      </header>
-      <main>
-        <section>
-          <h1>
-            Alle <em>{time}</em> il QR apre {target}.
-          </h1>
-          <p>
-            Questa è una demo. Cambia l’orario di scansione per vedere cosa aprirebbe un cliente con
-            lo stesso QR sul tavolo.
-          </p>
-          <nav aria-label="Simula una scansione">
-            {moments.map(([hour, slug, label]) => (
-              <Link
-                key={slug}
-                href={'/esempio/ristorante/' + slug}
-                scroll={false}
-                aria-current={key === slug ? 'page' : undefined}
-                aria-label={hour + ' · ' + label}
-              >
-                {hour}
-              </Link>
-            ))}
-          </nav>
-        </section>
-        <article aria-labelledby="menu">
-          <div className={styles.sign}>
-            <Icon name={booking ? 'calendar' : 'restaurant'} size={26} />
-          </div>
-          <h2 id="menu">{title}</h2>
-          <p>
-            Ogni giorno dalle {start} alle {end}
-            {booking ? ' del mattino' : ''}
-          </p>
-          <ul>
-            {DEMOS[key]!.items.map((item) => {
-              const [dish, price] = item.title.split(' · ');
-              return (
-                <li key={dish}>
-                  <strong>{dish}</strong>
-                  <b>{price}</b>
-                  <span>{item.body}</span>
-                </li>
-              );
-            })}
-          </ul>
-          <small>
-            {booking
-              ? 'Esempio di disponibilità. Le prenotazioni sono simulate.'
-              : 'Menu e prezzi di esempio'}
-          </small>
-        </article>
-        <div className={styles.next}>
-          <div className={styles.scan}>
-            <a
-              href={demoUrl}
-              aria-label="Apri la destinazione attuale"
-              dangerouslySetInnerHTML={{ __html: svg }}
-            />
-            <div>
-              <strong>Vuoi provarlo adesso?</strong>
-              <p>
-                Inquadra il QR o <a href={demoUrl}>apri il link</a> per usare l’ora italiana
-                attuale.
-              </p>
-            </div>
-          </div>
-          <Link className="btn btn-accent" href="/links/new?modello=ristorante">
-            Usa il modello Ristorante <Icon name="arrow" />
+    <>
+      <div className={styles.demo}>
+        <header>
+          <Link href="/" aria-label="PuntaQui">
+            <BrandLogo />
           </Link>
-        </div>
-      </main>
-    </div>
+          <Link href="/">Torna alla home</Link>
+        </header>
+        <main>
+          <section>
+            <h1>
+              Alle <em>{time}</em> il QR apre {target}.
+            </h1>
+            <p>
+              Questa è una demo. Cambia l’orario di scansione per vedere cosa aprirebbe un cliente
+              con lo stesso QR sul tavolo.
+            </p>
+            <nav aria-label="Simula una scansione">
+              {moments.map(([hour, slug, label]) => (
+                <Link
+                  key={slug}
+                  href={'/esempio/ristorante/' + slug}
+                  scroll={false}
+                  aria-current={key === slug ? 'page' : undefined}
+                  aria-label={hour + ' · ' + label}
+                >
+                  {hour}
+                </Link>
+              ))}
+            </nav>
+          </section>
+          <article aria-labelledby="menu">
+            <div className={styles.sign}>
+              <Icon name={booking ? 'calendar' : 'restaurant'} size={26} />
+            </div>
+            <h2 id="menu">{title}</h2>
+            <p>
+              Ogni giorno dalle {start} alle {end}
+              {booking ? ' del mattino' : ''}
+            </p>
+            <ul>
+              {DEMOS[key]!.items.map((item) => {
+                const [dish, price] = item.title.split(' · ');
+                return (
+                  <li key={dish}>
+                    <strong>{dish}</strong>
+                    <b>{price}</b>
+                    <span>{item.body}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <small>
+              {booking
+                ? 'Esempio di disponibilità. Le prenotazioni sono simulate.'
+                : 'Menu e prezzi di esempio'}
+            </small>
+          </article>
+          <div className={styles.next}>
+            <div className={styles.scan}>
+              <a
+                href={demoUrl}
+                aria-label="Apri la destinazione attuale"
+                dangerouslySetInnerHTML={{ __html: svg }}
+              />
+              <div>
+                <strong>Vuoi provarlo adesso?</strong>
+                <p>
+                  Inquadra il QR o <a href={demoUrl}>apri il link</a> per usare l’ora italiana
+                  attuale.
+                </p>
+              </div>
+            </div>
+            <Link className="btn btn-accent" href="/links/new?modello=ristorante">
+              Usa il modello Ristorante <Icon name="arrow" />
+            </Link>
+          </div>
+        </main>
+      </div>
+      <SiteFooter />
+    </>
   );
 }

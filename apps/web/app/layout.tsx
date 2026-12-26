@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={baloo.variable}>
+    <html lang="it" data-scroll-behavior="smooth" className={baloo.variable}>
       <body>{children}</body>
     </html>
   );

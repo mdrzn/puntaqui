@@ -1,3 +1,4 @@
+import { MobileMenu } from './mobile-menu';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getSession } from '@/lib/auth';
@@ -8,9 +9,11 @@ import layout from './marketing-layout.module.css';
 export async function SiteHeader({
   active,
   creator = false,
+  loginUrl = '/login',
 }: {
   active?: string;
   creator?: boolean;
+  loginUrl?: string;
 }) {
   const session = await getSession();
   const items = [
@@ -39,12 +42,12 @@ export async function SiteHeader({
               I miei link <Icon name="arrow" size={16} />
             </Link>
           ) : creator ? (
-            <Link href="/login" className="btn btn-accent btn-small">
+            <Link href={loginUrl} className="btn btn-accent btn-small">
               Accedi
             </Link>
           ) : (
             <>
-              <Link href="/login" className="nav-login">
+              <Link href={loginUrl} className="nav-login">
                 Accedi
               </Link>
               <Link href="/generatore-qr-code-gratis" className="btn btn-accent btn-small">
@@ -52,6 +55,7 @@ export async function SiteHeader({
               </Link>
             </>
           )}
+          <MobileMenu signedIn={session !== null} loginUrl={loginUrl} />
         </nav>
       </div>
     </header>
@@ -66,13 +70,10 @@ export function AppHeader() {
           <BrandLogo compact />
         </Link>
         <nav className="primary-nav" aria-label="Area riservata">
-          <Link href="/dashboard">Dashboard</Link>
-          <Link href="/links/new">Crea QR</Link>
+          <Link href="/">Sito pubblico</Link>
         </nav>
         <nav className="nav-actions">
-          <Link href="/" className="nav-login">
-            Sito pubblico
-          </Link>
+          <Link href="/dashboard">I miei link</Link>
         </nav>
       </div>
     </header>
@@ -93,24 +94,23 @@ export function SiteFooter() {
           </p>
         </div>
         <nav aria-label="Prodotto">
-          <p className="eyebrow">Prodotto</p>
+          <strong>Prodotto</strong>
           <Link href="/generatore-qr-code-gratis">QR statici</Link>
           <Link href="/qr-dinamici">QR dinamici</Link>
           <Link href="/link-brevi">Link brevi</Link>
           <Link href="/programmazione-oraria">Programmazione oraria</Link>
-          <Link href="/analytics">Analytics</Link>
+          <Link href="/analytics">Statistiche</Link>
           <Link href="/sicurezza">Sicurezza</Link>
         </nav>
         <nav aria-label="Azienda">
-          <p className="eyebrow">PuntaQui</p>
+          <strong>PuntaQui</strong>
           <Link href="/soluzioni">Soluzioni</Link>
           <Link href="/gratuito">Servizio gratuito</Link>
           <Link href="/progetto">Il progetto</Link>
           <Link href="/registrazione">Crea account</Link>
-          <Link href="/segnala-abuso">Segnala un abuso</Link>
         </nav>
         <nav aria-label="Note legali">
-          <p className="eyebrow">Legale</p>
+          <strong>Legale</strong>
           <Link href="/termini">Termini di servizio</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/cookie">Cookie</Link>
@@ -192,5 +192,17 @@ export function CtaBand({
         </Link>
       </div>
     </section>
+  );
+}
+
+export function AccountFooter() {
+  return (
+    <footer className="shell account-footer">
+      <Link href="/">PuntaQui</Link>
+      <Link href="/gratuito">Limiti</Link>
+      <Link href="/privacy">Privacy</Link>
+      <Link href="/cookie">Cookie</Link>
+      <Link href="/termini">Termini</Link>
+    </footer>
   );
 }

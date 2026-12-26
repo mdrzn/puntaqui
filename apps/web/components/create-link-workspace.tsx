@@ -1,4 +1,5 @@
 'use client';
+import { ScheduleExample } from './schedule-example';
 
 import { staticFile, staticSvg, imageUrl, downloadBlob } from '@/lib/static-qr';
 import { BulkQr } from './bulk-qr';
@@ -279,34 +280,21 @@ export function CreateLinkWorkspace({
   if (!authenticated && model) {
     const food = model === 'ristorante';
     return (
-      <main className="shell create-workspace">
-        <section className="workspace-heading">
+      <main className="shell model-intro">
+        <section>
           <h1>{food ? 'Crea il QR del tuo ristorante' : 'Crea il QR del tuo evento'}</h1>
-          <p className="lead">
+          <p>
             {food
-              ? 'Prepara i link per pranzo, cena e prenotazioni. Potrai aggiungere altre fasce e cambiare gli orari.'
-              : 'Prepara i link per biglietti, programma e materiali. Scegli quando inizia e finisce l’evento.'}
+              ? 'Prova gli orari di esempio. Il QR apre il menu del pranzo, quello della cena o la pagina per prenotare.'
+              : 'Prova le date del festival. Il QR sulla locandina apre una pagina diversa prima, durante e dopo l’evento.'}
           </p>
-          <div className="steps">
-            {(food
-              ? [
-                  ['11:00 – 15:00', 'Menu pranzo'],
-                  ['18:00 – 23:30', 'Menu cena'],
-                  ['Altri orari', 'Prenotazioni'],
-                ]
-              : [
-                  ['Prima', 'Biglietti'],
-                  ['Durante', 'Programma'],
-                  ['Dopo', 'Materiali'],
-                ]
-            ).map(([when, what]) => (
-              <div key={when}>
-                <p>{when}</p>
-                <h2>{what}</h2>
-              </div>
-            ))}
-          </div>
-          <p>Per salvare le regole e pubblicare il QR serve un account gratuito.</p>
+          <ScheduleExample food={food} />
+          <p>
+            {food
+              ? 'Inserisci i link ai tuoi menu e alle prenotazioni'
+              : 'Scegli le tue date e inserisci i 3 link'}{' '}
+            dopo l’accesso. L’account è gratuito.
+          </p>
           <div className="actions-row">
             <Link className="btn btn-accent" href={'/registrazione?modello=' + model}>
               Registrati gratis
@@ -335,7 +323,13 @@ export function CreateLinkWorkspace({
         <div className="editor-fields">
           <header className="workspace-heading">
             <h1>
-              {isWifi ? (
+              {authenticated && model ? (
+                model === 'evento' ? (
+                  'QR per il tuo evento'
+                ) : (
+                  'QR per il tuo ristorante'
+                )
+              ) : isWifi ? (
                 <>
                   Condividi il <em>Wi-Fi</em>
                 </>
@@ -361,7 +355,10 @@ export function CreateLinkWorkspace({
                 <select
                   name="model"
                   value={model}
-                  onChange={(event) => setModel(event.target.value)}
+                  onChange={(event) => {
+                    setModel(event.target.value);
+                    setDestinationType('url');
+                  }}
                 >
                   <option value="">Link singolo</option>
                   <option value="ristorante">Ristorante</option>
@@ -373,7 +370,9 @@ export function CreateLinkWorkspace({
                 <input
                   type="text"
                   name="title"
-                  placeholder="Menu ristorante, estate 2026"
+                  placeholder={
+                    model === 'evento' ? 'Festival in cortile' : 'Menu ristorante, estate 2026'
+                  }
                   maxLength={200}
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
@@ -384,25 +383,7 @@ export function CreateLinkWorkspace({
           )}
 
           <section className="form-card">
-            {authenticated && model && (
-              <p>
-                {model === 'ristorante'
-                  ? 'Usa come destinazione principale le prenotazioni fuori orario.'
-                  : 'Usa come destinazione principale i materiali da mostrare dopo l’evento.'}
-              </p>
-            )}
-            <QrDestinationControls
-              type={destinationType}
-              fields={destinationFields}
-              smartMode={dynamicQr}
-              showPicker={generic}
-              onTypeChange={(nextType) => {
-                setDestinationType(nextType);
-                setSmartPanelOpen(preferSmart);
-              }}
-              onFieldsChange={setDestinationFields}
-            />
-            {authenticated && model && (
+            {authenticated && model ? (
               <div key={model}>
                 <label className="field">
                   {model === 'ristorante'
@@ -428,8 +409,37 @@ export function CreateLinkWorkspace({
                     </label>
                   </div>
                 )}
-                <p>Potrai modificare gli orari nella scheda Programmazione.</p>
+                <label className="field">
+                  {model === 'evento' ? 'Materiali dopo l’evento' : 'Prenotazioni fuori orario'}
+                  <input
+                    type="url"
+                    required
+                    name="destinationUrl"
+                    value={destinationUrl}
+                    onChange={(e) =>
+                      setDestinationFields({ ...destinationFields, url: e.target.value })
+                    }
+                  />
+                </label>
+                <input
+                  type="hidden"
+                  name="destinationLabel"
+                  value={model === 'evento' ? 'Materiali' : 'Prenotazioni'}
+                />
+                <p className="hint">Potrai modificare gli orari nella scheda Programmazione.</p>
               </div>
+            ) : (
+              <QrDestinationControls
+                type={destinationType}
+                fields={destinationFields}
+                smartMode={dynamicQr}
+                showPicker={generic}
+                onTypeChange={(nextType) => {
+                  setDestinationType(nextType);
+                  setSmartPanelOpen(preferSmart);
+                }}
+                onFieldsChange={setDestinationFields}
+              />
             )}
             {authenticated && (
               <div className="field-grid">
@@ -451,16 +461,18 @@ export function CreateLinkWorkspace({
                     Minuscole, numeri e trattini. Lo slug non cambia dopo la pubblicazione.
                   </small>
                 </label>
-                <label className="field">
-                  <span>Etichetta della destinazione</span>
-                  <input
-                    type="text"
-                    name="destinationLabel"
-                    value={destinationLabel}
-                    maxLength={120}
-                    onChange={(event) => setDestinationLabel(event.target.value)}
-                  />
-                </label>
+                {!model && (
+                  <label className="field">
+                    <span>Etichetta della destinazione</span>
+                    <input
+                      type="text"
+                      name="destinationLabel"
+                      value={destinationLabel}
+                      maxLength={120}
+                      onChange={(event) => setDestinationLabel(event.target.value)}
+                    />
+                  </label>
+                )}
               </div>
             )}
           </section>

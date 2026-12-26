@@ -1,3 +1,4 @@
+import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { entitlementsFor } from '@puntaqui/billing';
@@ -54,11 +55,11 @@ function comparisonLabel(current: number, previous: number | null, period: numbe
   }
   const difference = Math.round(((current - previous) / previous) * 100);
   if (difference === 0) return `Come i ${period} giorni precedenti`;
-  return `${Math.abs(difference)}% ${difference > 0 ? 'in piu' : 'in meno'} rispetto al periodo precedente`;
+  return `${Math.abs(difference)}% ${difference > 0 ? 'in più' : 'in meno'} rispetto al periodo precedente`;
 }
 
 function niceMaximum(value: number): number {
-  if (value <= 4) return Math.max(1, value);
+  if (value <= 4) return value <= 2 ? 2 : 4;
   const magnitude = 10 ** Math.floor(Math.log10(value));
   return Math.ceil(value / magnitude) * magnitude;
 }
@@ -225,7 +226,6 @@ export default async function StatsPage({
           <BrandLogo compact />
         </Link>
         <nav>
-          <Link href={`/links/${link.id}`}>Gestisci link</Link>
           <Link href="/dashboard">I miei link</Link>
           <Link href="/links/new">Nuovo</Link>
         </nav>
@@ -234,16 +234,11 @@ export default async function StatsPage({
       <main className="shell stats-workspace">
         <header className="link-workspace-header">
           <div>
-            <Link href="/dashboard" className="workspace-back">
-              I miei link
-            </Link>
             <div className="workspace-title-row">
               <h1>{link.title}</h1>
               <span className={`tag tag-${link.status}`}>{STATUS_LABELS[link.status]}</span>
             </div>
-            <a className="workspace-short-url num" href={shortUrl} target="_blank" rel="noreferrer">
-              {shortUrl}
-            </a>
+            <span className="workspace-short-url num">{shortUrl}</span>
           </div>
           <div className="workspace-header-actions">
             <a className="btn btn-ghost" href={`/links/${link.id}/stats/csv?periodo=${periodDays}`}>
@@ -252,15 +247,16 @@ export default async function StatsPage({
             <Link className="btn btn-ghost" href={`/links/${link.id}`}>
               Gestisci link
             </Link>
-            <a className="btn" href={shortUrl} target="_blank" rel="noreferrer">
-              Apri il link
-            </a>
+            {link.status === 'published' && (
+              <a className="btn" href={shortUrl} target="_blank" rel="noreferrer">
+                Apri il link
+              </a>
+            )}
           </div>
         </header>
 
         <section className="analytics-toolbar" aria-labelledby="stats-heading">
           <div>
-            <p className="eyebrow">Analisi delle scansioni</p>
             <h2 id="stats-heading">Statistiche</h2>
             <p>Fuso Europe/Rome. I dati si aggiornano con ogni scansione valida.</p>
           </div>
@@ -364,7 +360,6 @@ export default async function StatsPage({
           <section className="analytics-breakdowns" aria-labelledby="breakdowns-heading">
             <header className="analytics-section-head">
               <div>
-                <p className="eyebrow">Distribuzione</p>
                 <h2 id="breakdowns-heading">Dettaglio delle scansioni</h2>
               </div>
               <p>Ogni barra mostra la quota sul totale selezionato.</p>
@@ -445,6 +440,7 @@ export default async function StatsPage({
           </dl>
         </aside>
       </main>
+      <AccountFooter />
     </>
   );
 }

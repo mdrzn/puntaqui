@@ -1,3 +1,4 @@
+import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import {
   adminSearch,
@@ -84,11 +85,10 @@ export default async function AdminPage({
         </nav>
       </header>
       <main className="shell">
-        <p className="eyebrow">Piattaforma · accesso amministratore</p>
         <h1>Operazioni piattaforma</h1>
-        <p className="hint">Ricerca, sicurezza e gestione abusi. Ogni modifica viene auditata.</p>
-        <section className="card">
-          <h2>Web Risk: {budget.month}</h2>
+        <p className="hint">Ogni modifica viene registrata nel log di amministrazione.</p>
+        <details className="admin-budget">
+          <summary>Web Risk · {budget.month}</summary>
           <p>
             Nuovi URL: {budget.new.used} / {budget.new.limit} tentativi. Ricontrolli:{' '}
             {budget.recurring.used} / {budget.recurring.limit} tentativi.
@@ -98,7 +98,7 @@ export default async function AdminPage({
             non consumano tentativi. Non includono chiamate esterne a questa applicazione.
             Azzeramento: {when(budget.resetsAt)}.
           </p>
-        </section>
+        </details>
 
         {ok !== undefined && <p className="notice">Operazione amministrativa registrata.</p>}
         {errore !== undefined && (
@@ -115,7 +115,17 @@ export default async function AdminPage({
           </button>
         </form>
 
-        <section className="block">
+        <nav className="admin-index" aria-label="Sezioni amministrazione">
+          <a href="#segnalazioni">Segnalazioni</a>
+          <a href="#controlli">Controlli</a>
+          <a href="#processi">Processi</a>
+          <a href="#utenti">Utenti</a>
+          <a href="#workspace">Workspace</a>
+          <a href="#link">Link</a>
+          <a href="#host">Host</a>
+          <a href="#destinazioni">Destinazioni</a>
+        </nav>
+        <section id="segnalazioni" className="block">
           <h2>Segnalazioni aperte ({reports.length})</h2>
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -177,7 +187,7 @@ export default async function AdminPage({
           </div>
         </section>
 
-        <section className="block">
+        <section id="controlli" className="block">
           <h2>Destinazioni da controllare ({safety.destinations.length})</h2>
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -214,7 +224,7 @@ export default async function AdminPage({
           </div>
         </section>
 
-        <section className="block">
+        <section id="processi" className="block">
           <h2>Job sicurezza attivi/falliti ({safety.jobs.length})</h2>
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -251,7 +261,7 @@ export default async function AdminPage({
           </div>
         </section>
 
-        <section className="block">
+        <section id="utenti" className="block">
           <h2>Utenti ({results.users.length})</h2>
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -287,7 +297,7 @@ export default async function AdminPage({
           </div>
         </section>
 
-        <section className="block">
+        <section id="workspace" className="block">
           <h2>Workspace ({results.workspaces.length})</h2>
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -322,7 +332,7 @@ export default async function AdminPage({
           </div>
         </section>
 
-        <section className="block">
+        <section id="link" className="block">
           <h2>Smart Link ({results.smartLinks.length})</h2>
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -359,7 +369,7 @@ export default async function AdminPage({
           </div>
         </section>
 
-        <section className="block">
+        <section id="host" className="block">
           <h2>Host ({results.hosts.length})</h2>
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -392,7 +402,7 @@ export default async function AdminPage({
           </div>
         </section>
 
-        <section className="block">
+        <section id="destinazioni" className="block">
           <h2>Destinazioni ({results.destinations.length})</h2>
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -435,6 +445,7 @@ export default async function AdminPage({
           </div>
         </section>
       </main>
+      <AccountFooter />
     </>
   );
 }

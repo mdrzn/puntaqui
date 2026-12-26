@@ -1,3 +1,4 @@
+import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Temporal } from '@js-temporal/polyfill';
@@ -220,9 +221,6 @@ export default async function LinkDetailPage({
       <main className="shell link-workspace">
         <header className="link-workspace-header">
           <div>
-            <Link href="/dashboard" className="workspace-back">
-              I miei link
-            </Link>
             <div className="workspace-title-row">
               <h1>{link.title}</h1>
               <span className={`tag tag-${link.status}`}>{STATUS_LABELS[link.status]}</span>
@@ -246,9 +244,11 @@ export default async function LinkDetailPage({
                 <a className="btn btn-ghost" href={shortUrl} target="_blank" rel="noreferrer">
                   Apri il link
                 </a>
-                <Link className="btn btn-accent" href={'/links/' + id + '?sezione=qr'}>
-                  Scarica il QR
-                </Link>
+                {activeSection !== 'qr' && (
+                  <Link className="btn btn-accent" href={'/links/' + id + '?sezione=qr'}>
+                    Scarica il QR
+                  </Link>
+                )}
               </>
             ) : link.status === 'archived' ? null : !workspace.emailVerifiedAt ? (
               <Link className="btn btn-accent" href="/verifica-email">
@@ -318,7 +318,6 @@ export default async function LinkDetailPage({
           <section className="workspace-section" aria-labelledby="overview-heading">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Stato attuale</p>
                 <h2 id="overview-heading">Panoramica</h2>
               </div>
               <span
@@ -351,7 +350,9 @@ export default async function LinkDetailPage({
             </details>
             <div className="overview-grid">
               <article className={`current-route-card ${routingBlocked ? 'is-blocked' : ''}`}>
-                <p className="eyebrow">Destinazione adesso</p>
+                <p className="hint">
+                  {liveLink ? 'Destinazione attuale' : 'Destinazione prevista'}
+                </p>
                 <h3>{live.activeLabel ?? live.reasonLabel}</h3>
                 {live.activeUrl !== null && (
                   <p className="current-route-url num">{live.activeUrl}</p>
@@ -397,7 +398,6 @@ export default async function LinkDetailPage({
               <article className="workspace-card override-card">
                 <div className="card-heading">
                   <div>
-                    <p className="eyebrow">Controllo immediato</p>
                     <h2>Override manuale</h2>
                   </div>
                   {link.manualOverride !== null && (
@@ -472,7 +472,6 @@ export default async function LinkDetailPage({
           <section className="workspace-section" aria-labelledby="destinations-heading">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Percorsi del link</p>
                 <h2 id="destinations-heading">Destinazioni</h2>
                 <p>
                   Configura gli indirizzi disponibili. Solo quelli attivi e verificati possono
@@ -599,7 +598,6 @@ export default async function LinkDetailPage({
           <section className="workspace-section" aria-labelledby="schedule-heading">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Routing automatico</p>
                 <h2 id="schedule-heading">Programmazione</h2>
                 <p>
                   Fuori dalle fasce viene usata la destinazione predefinita:{' '}
@@ -638,7 +636,6 @@ export default async function LinkDetailPage({
           <section className="workspace-section" aria-labelledby="qr-heading">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Design ed esportazione</p>
                 <h2 id="qr-heading">QR e stampa</h2>
                 <p>
                   Il codice punta sempre a {shortUrl}?src=qr. Le destinazioni possono cambiare senza
@@ -669,7 +666,6 @@ export default async function LinkDetailPage({
           <section className="workspace-section" aria-labelledby="settings-heading">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">Configurazione permanente</p>
                 <h2 id="settings-heading">Impostazioni link</h2>
               </div>
             </div>
@@ -756,6 +752,7 @@ export default async function LinkDetailPage({
           </section>
         )}
       </main>
+      <AccountFooter />
     </>
   );
 }

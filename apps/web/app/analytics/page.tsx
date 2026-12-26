@@ -1,55 +1,58 @@
-import { CtaBand, MarketingPage, PageHero } from '@/components/site';
+import Link from 'next/link';
+import { MarketingPage, PageHero } from '@/components/site';
+import { ExampleStats } from '@/components/example-stats';
+import { getSession } from '@/lib/auth';
+import styles from './stats.module.css';
 
-export const metadata = { title: 'Analytics' };
+export const metadata = {
+  title: 'Statistiche dei QR dinamici',
+  description:
+    'Prova il grafico delle aperture da QR e link breve. Confronta 7, 30 o 90 giorni e scarica un CSV di esempio.',
+};
 
 export default async function AnalyticsPage() {
+  const session = await getSession();
   return (
-    <MarketingPage>
-      <PageHero
-        title="Quante volte hanno aperto il tuo QR?"
-        lead="Con un QR dinamico vedi quante aperture arrivano dal codice stampato e quante dal link breve. Scegli un periodo di 7, 30 o 90 giorni ed esporta i risultati in CSV."
-        action={['/qr-code-dinamico-gratis', 'Crea un QR con statistiche']}
-      />
-
+    <MarketingPage active="/analytics">
+      <div className={styles.overview}>
+        <PageHero
+          title="Le statistiche dei QR"
+          lead="Quante volte viene aperto il menu dal QR sul tavolo? E dal link che hai condiviso? Prova a cambiare periodo nel grafico."
+          action={
+            session
+              ? ['/dashboard', 'Scegli uno dei tuoi QR']
+              : ['/qr-code-dinamico-gratis', 'Crea un QR con statistiche']
+          }
+        />
+        <ExampleStats expanded />
+      </div>
       <section className="band">
-        <h2>Volantini o locandine?</h2>
-        <p>
-          Crea due QR dinamici con la stessa destinazione e un nome diverso. Stampa un codice per
-          materiale. Ecco un esempio con dati simulati su 7 giorni.
-        </p>
-        <div className="compare">
+        <h2>Come leggere le aperture</h2>
+        <div className="steps">
           <div>
-            <h3>Volantini</h3>
-            <p>84 scansioni</p>
-            <progress value={84} max={120} aria-label="Volantini, 84 scansioni" />
+            <h3>Dal QR o dal link?</h3>
+            <p>
+              Il QR dinamico include <code>?src=qr</code>. Chi condivide l’indirizzo completo
+              mantiene questa indicazione. Le aperture dell’indirizzo breve senza parametro contano
+              come dirette.
+            </p>
           </div>
           <div>
-            <h3>Locandine</h3>
-            <p>36 scansioni</p>
-            <progress value={36} max={120} aria-label="Locandine, 36 scansioni" />
+            <h3>Visite ripetute</h3>
+            <p>
+              Ogni apertura valida conta. PuntaQui esclude i bot riconosciuti e stima le visite
+              uniche con un identificatore che cambia ogni giorno.
+            </p>
+          </div>
+          <div>
+            <h3>Storico di 90 giorni</h3>
+            <p>
+              Apri il QR in <Link href="/dashboard">I miei link</Link> e scegli Statistiche. Puoi
+              esportare i dati in CSV. I QR statici si aprono direttamente e non registrano visite.
+            </p>
           </div>
         </div>
-        <p>
-          Il QR dei volantini ha generato il 70% delle scansioni. Per confrontare la resa considera
-          anche quante copie hai distribuito e quanto sono costate.
-        </p>
       </section>
-      <section className="band">
-        <h2>Come leggere i dati</h2>
-        <p>
-          I QR dinamici esportati includono il parametro <code>?src=qr</code>. Anche chi condivide
-          quel link completo genera aperture attribuite al QR.
-        </p>
-        <p>
-          I redirect usano un identificatore che cambia ogni giorno per stimare le visite uniche. Le
-          statistiche escludono i bot riconosciuti e conservano gli eventi per 90 giorni. I QR
-          statici aprono il contenuto direttamente e non producono statistiche.
-        </p>
-      </section>
-      <CtaBand
-        title="Misura le aperture della prossima campagna."
-        action={['/qr-code-dinamico-gratis', 'Crea un QR con statistiche']}
-      />
     </MarketingPage>
   );
 }

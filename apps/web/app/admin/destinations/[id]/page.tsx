@@ -1,3 +1,4 @@
+import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AdminOperationError, getAdminDestinationDetail } from '@puntaqui/db';
@@ -180,6 +181,7 @@ export default async function AdminDestinationPage({
           </div>
         </section>
       </main>
+      <AccountFooter />
     </>
   );
 }

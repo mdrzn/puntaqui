@@ -97,12 +97,15 @@ export const tools = [
 ] as const;
 export function ToolLinks() {
   return (
-    <nav className="qr-tools" aria-label="Generatori gratuiti">
-      {tools.map((tool) => (
-        <Link key={tool.slug} href={'/' + tool.slug}>
-          {tool.title}
-        </Link>
-      ))}
-    </nav>
+    <details className="tool-index">
+      <summary>Altri generatori gratuiti</summary>
+      <nav className="qr-tools" aria-label="Generatori gratuiti">
+        {tools.map((tool) => (
+          <Link key={tool.slug} href={'/' + tool.slug}>
+            {tool.title}
+          </Link>
+        ))}
+      </nav>
+    </details>
   );
 }

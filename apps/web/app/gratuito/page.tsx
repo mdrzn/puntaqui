@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import { MarketingPage, PageHero } from '@/components/site';
-import { entitlementsFor } from '@puntaqui/billing';
+import { FreeLimits } from '@/components/free-limits';
 export const metadata = { title: 'Servizio gratuito' };
 export default async function FreePage() {
-  const limits = entitlementsFor('gratis');
   return (
     <MarketingPage>
       <PageHero
@@ -11,20 +10,24 @@ export default async function FreePage() {
         title="Tutte le funzioni, senza abbonamento."
         lead="PuntaQui è un progetto personale gratuito. Non ci sono piani a pagamento o funzioni da sbloccare."
       />
+      <FreeLimits details />
       <section className="band">
-        <h2>QR statici e Smart Link</h2>
+        <h2>Cosa puoi fare gratis</h2>
         <p>
-          Puoi scaricare un QR statico senza account. Con un account verificato puoi creare link
-          pqui.it con destinazioni modificabili, programmazione, statistiche e QR personalizzati con
-          logo. Il QR dinamico è un nuovo codice: non sostituisce quello statico già stampato.
+          Scarica un QR statico senza account. Con un account verificato puoi creare un QR dinamico,
+          aggiungere il logo e cambiare la destinazione anche dopo la stampa.
         </p>
-        <h2>Limiti di utilizzo</h2>
-        <p>
-          Ogni account può gestire {limits.maxManagedLinks} link non archiviati e{' '}
-          {limits.maxDestinationsPerLink} destinazioni per link. Le statistiche sono consultabili
-          per {limits.analyticsMaxDays} giorni. Le scansioni non hanno una quota mensile
-          commerciale; restano applicabili i controlli anti-abuso.
-        </p>
+        <div className="actions-row">
+          <Link className="btn btn-accent" href="/generatore-qr-code-gratis">
+            Crea un QR statico
+          </Link>
+          <Link className="btn btn-ghost" href="/qr-code-dinamico-gratis">
+            Crea un QR dinamico
+          </Link>
+        </div>
+      </section>
+      <section className="band">
+        <h2>Uso del servizio</h2>
         <p>
           La creazione e le modifiche possono essere temporaneamente limitate per proteggere le
           risorse disponibili. Sono vietati spam, automazioni abusive e account multipli creati per
@@ -32,12 +35,6 @@ export default async function FreePage() {
         </p>
         <Link href="/uso-consentito">Consulta le condizioni di utilizzo</Link>
       </section>
-      <Link className="btn btn-accent" href="/generatore-qr-code-gratis">
-        Crea un QR statico
-      </Link>{' '}
-      <Link className="btn btn-ghost" href="/qr-code-dinamico-gratis">
-        Crea un QR dinamico
-      </Link>
     </MarketingPage>
   );
 }
