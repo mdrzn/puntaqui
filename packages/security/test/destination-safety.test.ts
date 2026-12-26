@@ -1,3 +1,6 @@
+import { EventEmitter } from 'node:events';
+import http from 'node:http';
+import { Readable } from 'node:stream';
 import { describe, expect, test, vi } from 'vitest';
 import {
   checkDestinationSafety,
@@ -171,7 +174,40 @@ describe('destination safety pipeline', () => {
     expect(outage).toMatchObject({ status: 'check_failed', reason: 'web_risk_unavailable' });
   });
 
-  test('rejects oversized responses', async () => {
+  test.each([200, 302, 404])('stops at the headers of a large HTTP %i response', async (status) => {
+    const response = Object.assign(Readable.from([Buffer.alloc(70_000)]), {
+      statusCode: status,
+      headers: { 'content-length': '70000', location: status === 302 ? '/menu' : undefined },
+      socket: { remoteAddress: PUBLIC.address },
+    });
+    const request = vi.spyOn(http, 'request').mockImplementation((...args) => {
+      const callback = args.at(-1) as (res: typeof response) => void;
+      return Object.assign(new EventEmitter(), {
+        setTimeout: vi.fn(),
+        end: () => callback(response),
+      }) as unknown as http.ClientRequest;
+    });
+    try {
+      const result = await checkDestinationSafety('http://example.com/promo', {
+        resolver: resolver(),
+        webRisk: safeWebRisk,
+        maxRedirects: 0,
+      });
+      expect(response.destroyed).toBe(true);
+      expect(response.readableDidRead).toBe(false);
+      expect(result.httpStatus).toBe(status);
+      if (status === 302) {
+        expect(result.reason).toBe('too_many_redirects');
+        expect(result.redirectChain[0]?.location).toBe('/menu');
+      } else {
+        expect(result.status).toBe('safe');
+      }
+    } finally {
+      request.mockRestore();
+    }
+  });
+
+  test('rejects a custom requester that exceeds the body budget', async () => {
     const result = await checkDestinationSafety('https://example.com/', {
       resolver: resolver(),
       requester: requester({ bodyBytes: 65_537 }),

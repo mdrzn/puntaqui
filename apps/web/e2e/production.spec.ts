@@ -711,6 +711,17 @@ test('exports multiple static QR codes locally', async ({ page }) => {
   );
 });
 
+test('the legacy restaurant promo URL opens the aperitivo demo', async ({ request }) => {
+  const promo = await request.get('/esempio/ristorante/promo', { maxRedirects: 0 });
+  expect(promo.status()).toBe(307);
+  const target = new URL(promo.headers().location!, promo.url());
+  expect(target.origin).toBe(new URL(promo.url()).origin);
+  expect(target.pathname).toBe('/esempio/ristorante/aperitivo');
+  const menu = await request.get(target.href, { maxRedirects: 0 });
+  expect(menu.status()).toBe(200);
+  expect(await menu.text()).toContain('Spritz della casa');
+});
+
 test('restaurant demo connects every hour to its menu and the same QR', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

@@ -136,26 +136,18 @@ export const pinnedRequester: PinnedRequester = (url, address, options) =>
           finishError(new PolicyRejection('connection_address_changed'));
           return;
         }
-        let bodyBytes = 0;
-        response.on('data', (chunk: Buffer) => {
-          bodyBytes += chunk.length;
-          if (bodyBytes > options.maxBodyBytes) {
-            response.destroy();
-            finishError(new PolicyRejection('response_too_large'));
-          }
+        // Keep GET semantics for redirects and servers that reject HEAD. Only
+        // the peer, status and Location are needed, even for large PDFs or HTML.
+        // Each hop has a dedicated socket, so we can stop at the headers.
+        settled = true;
+        resolve({
+          status: response.statusCode ?? 0,
+          location:
+            typeof response.headers.location === 'string' ? response.headers.location : null,
+          connectedAddress: remote,
+          bodyBytes: 0,
         });
-        response.on('end', () => {
-          if (settled) return;
-          settled = true;
-          resolve({
-            status: response.statusCode ?? 0,
-            location:
-              typeof response.headers.location === 'string' ? response.headers.location : null,
-            connectedAddress: remote,
-            bodyBytes,
-          });
-        });
-        response.on('error', finishError);
+        response.destroy();
       },
     );
     request.setTimeout(options.timeoutMs, () => {

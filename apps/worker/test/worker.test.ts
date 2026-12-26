@@ -227,6 +227,28 @@ describe('destination safety jobs', () => {
     ).toHaveLength(1);
   });
 
+  test('one broken destination only notifies once and recovery is silent', async () => {
+    const version = await currentVersion();
+    const payload = {
+      destinationId: version.destinationId,
+      destinationVersionId: version.versionId,
+    };
+    const statuses = [200, 404, 404, 200];
+    for (const [i, httpStatus] of statuses.entries()) {
+      await processDestinationSafetyCheck(
+        handle.db,
+        payload,
+        () => Promise.resolve(safetyResult('safe', { httpStatus })),
+        new Date(Date.UTC(2026, 11, 26, 20, i)),
+      );
+      const notifications = await handle.db
+        .select()
+        .from(schema.jobs)
+        .where(eq(schema.jobs.type, 'destination.notify'));
+      expect(notifications).toHaveLength(i === 0 ? 0 : 1);
+    }
+  });
+
   test('a provider outage never promotes a never-safe pending version', async () => {
     const version = await currentVersion();
     await handle.db

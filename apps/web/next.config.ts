@@ -4,6 +4,15 @@ import { fileURLToPath } from 'node:url';
 const nextConfig: NextConfig = {
   outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: '/esempio/ristorante/promo',
+        destination: '/esempio/ristorante/aperitivo',
+        permanent: false,
+      },
+    ];
+  },
   // Node 24.19 can close the spawned TypeScript CLI pipe before Next receives
   // its --showConfig output. The compiler API performs the same checks without
   // that child-process boundary and keeps native production builds reliable.
