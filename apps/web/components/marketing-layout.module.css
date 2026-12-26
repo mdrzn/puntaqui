@@ -15,7 +15,6 @@
   font-size: clamp(2rem, 3.5vw, 3rem);
   line-height: 1.15;
   letter-spacing: -0.025em;
-  text-wrap: wrap;
 }
 
 .page :global(.page-hero h1 em) {
@@ -23,10 +22,8 @@
 }
 
 .page :global(.lead) {
-  max-width: 68ch;
   font-size: 1.0625rem;
   line-height: 1.65;
-  text-wrap: wrap;
 }
 
 .page :global(section.band) {
@@ -41,7 +38,6 @@
   font-size: clamp(1.4rem, 2.2vw, 1.85rem);
   line-height: 1.25;
   letter-spacing: -0.025em;
-  text-wrap: wrap;
 }
 
 .page :global(.steps),
@@ -112,11 +108,6 @@
   font-size: clamp(1.9rem, 3.1vw, 2.8rem);
   line-height: 1.16;
   letter-spacing: -0.025em;
-  text-wrap: wrap;
-}
-
-.home :global(.v3-cta-card h2) {
-  max-width: 26ch;
 }
 
 .home :global(.v3-centered-heading) {

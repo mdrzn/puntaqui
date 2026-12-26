@@ -1,14 +1,22 @@
 import { decodePixels, qrDesignSchema, renderQrSvg, validateQrDesign } from '@puntaqui/qr/browser';
 import type { QrDesignState } from '@/components/qr-design-controls';
 
+export class QrColorError extends Error {}
+
 export function staticSvg(payload: string, design: QrDesignState) {
   const parsed = qrDesignSchema.parse({
     ...design,
     schemaVersion: 1,
     frameText: design.frameText || null,
   });
-  if (!validateQrDesign(parsed).ok)
-    throw new Error('Aumenta il contrasto tra il codice e lo sfondo.');
+  const colors = validateQrDesign(parsed);
+  if (!colors.ok) {
+    throw new QrColorError(
+      colors.reason === 'inverted'
+        ? 'Scegli un QR più scuro dello sfondo.'
+        : 'Aumenta il contrasto tra QR e sfondo.',
+    );
+  }
   return renderQrSvg(payload, parsed);
 }
 export function imageUrl(svg: string) {

@@ -88,7 +88,7 @@ export function SiteFooter() {
           <span className="wordmark">
             <BrandLogo compact />
           </span>
-          <p className="hint" style={{ marginTop: '0.5rem', maxWidth: '20rem' }}>
+          <p className="hint" style={{ marginTop: '0.5rem' }}>
             Link brevi e QR dinamici per attività italiane. Lo stesso codice stampato, la
             destinazione che decidi tu.
           </p>

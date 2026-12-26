@@ -813,3 +813,54 @@ test('sample periods update the graph, totals and CSV', async ({ page }) => {
     ).toBe('static');
   }
 });
+
+test('short introductions use the width of their own section', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.goto('/links/new?modello=ristorante');
+  await page.evaluate(() => document.fonts.ready);
+  const intro = page.locator('.model-intro section > p').first();
+  const lines = await intro.evaluate(
+    (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+  );
+  expect(lines).toBeLessThan(1.1);
+
+  await page.goto('/programmazione-oraria');
+  const paragraphs = page.locator('.page-hero > .lead, section.band > .lead');
+  await expect(paragraphs).toHaveCount(3);
+  for (const width of [1440, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await paragraphs.evaluateAll((nodes) =>
+        nodes.every((el) => Math.abs(el.clientWidth - el.parentElement!.clientWidth) <= 1),
+      ),
+    ).toBe(true);
+    await expectNoHorizontalPageOverflow(page);
+  }
+});
+
+test('the placeholder logo never covers QR warnings', async ({ page }) => {
+  for (const path of ['/qr-code-dinamico-gratis', '/generatore-qr-code-gratis']) {
+    await page.goto(path);
+    await page.getByText('Altre opzioni', { exact: true }).click();
+    const ticket = page.locator('#risultato [data-pending]');
+    const overlay = () => ticket.evaluate((el) => getComputedStyle(el, '::after').content);
+    const fg = page.getByLabel('Codice colore del QR');
+    const bg = page.getByLabel('Codice colore dello sfondo');
+    const alert = ticket.getByRole('alert');
+    await expect(ticket).toHaveAttribute('data-pending', 'true');
+    await bg.fill('#FF0000');
+    await fg.fill('#FFFFFF');
+    await expect(alert).toContainText('più scuro');
+    expect(await overlay()).toBe('none');
+    await page.getByLabel('URL di destinazione').fill('https://example.org/menu');
+    if (path.includes('dinamico')) await page.getByLabel('URL breve').fill('esempio-menu');
+    await bg.fill('#FFFFFF');
+    await fg.fill('#DDDDDD');
+    await expect(alert).toContainText('contrasto');
+    expect(await overlay()).toBe('none');
+    await fg.fill('#172045');
+    await expect(alert).toHaveCount(0);
+    await expect(ticket.getByRole('img')).toBeVisible();
+    await expect(ticket).toHaveAttribute('data-pending', 'false');
+  }
+});

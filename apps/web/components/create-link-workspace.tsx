@@ -1,7 +1,7 @@
 'use client';
 import { ScheduleExample } from './schedule-example';
 
-import { staticFile, staticSvg, imageUrl, downloadBlob } from '@/lib/static-qr';
+import { staticFile, staticSvg, imageUrl, downloadBlob, QrColorError } from '@/lib/static-qr';
 import { BulkQr } from './bulk-qr';
 import { QrTicket } from './qr-ticket';
 import Link from 'next/link';
@@ -160,22 +160,24 @@ export function CreateLinkWorkspace({
   const slugValid = validateSlug(slug).ok;
   const urlValid = destinationOption.smartEligible && staticPayload !== null;
   const staticReady = staticPayload !== null;
-  const smartReady = authenticated
-    ? title.trim() !== '' && slugValid && urlValid
-    : slugValid && slugAvailability === 'available' && urlValid;
   const shownSlugAvailability: SlugAvailability = !slug
     ? 'idle'
     : slugValid
       ? slugAvailability
       : 'invalid';
   const hasContent = authenticated || preferSmart ? slugValid : staticReady;
-  const previewUrl = useMemo(() => {
+  const { url: previewUrl, error: previewError } = useMemo(() => {
     try {
-      return imageUrl(staticSvg(previewPayload, design));
-    } catch {
-      return null;
+      return { url: imageUrl(staticSvg(previewPayload, design)), error: null };
+    } catch (error) {
+      return { url: null, error };
     }
   }, [previewPayload, design]);
+  const smartReady =
+    !(previewError instanceof QrColorError) &&
+    slugValid &&
+    urlValid &&
+    (authenticated ? title.trim() !== '' : slugAvailability === 'available');
   useEffect(() => {
     if (!resumeDraft) return;
     const draft = readStoredDraft();
@@ -637,13 +639,17 @@ export function CreateLinkWorkspace({
                   ? destinationFields.ssid
                   : destinationOption.name
             }
-            pending={!hasContent}
+            pending={previewUrl !== null && !hasContent}
           >
             {previewUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={previewUrl} alt="Anteprima del QR in creazione" />
             ) : (
-              <p role="alert">Riduci il contenuto o aumenta il contrasto.</p>
+              <p role="alert">
+                {previewError instanceof QrColorError
+                  ? previewError.message
+                  : 'Riduci il contenuto del QR.'}
+              </p>
             )}
           </QrTicket>
         </aside>

@@ -59,6 +59,16 @@
   inset: 40%;
   background: url('/icon.svg') center/contain no-repeat;
 }
+.code > [role='alert'] {
+  margin: 0;
+  padding-inline: 5%;
+  color: var(--warn);
+  font-size: clamp(0.94rem, 3.2cqw, 1.15rem);
+  font-weight: 650;
+  line-height: 1.25;
+  text-wrap: balance;
+  transform: rotate(-6deg);
+}
 .label {
   border-top: 2px dashed #dce5fc;
   margin-inline: 8%;

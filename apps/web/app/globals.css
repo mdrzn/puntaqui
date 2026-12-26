@@ -161,7 +161,7 @@
 }
 
 .section-heading p:not(.eyebrow) {
-  max-width: 48rem;
+  text-wrap: pretty;
   margin-top: 0.45rem;
   color: var(--muted);
 }
@@ -236,7 +236,6 @@
 }
 
 .current-route-card h3 {
-  max-width: 44rem;
   margin-top: 0.45rem;
   font-size: clamp(2rem, 4vw, 3.5rem);
   line-height: 1.04;
@@ -1303,7 +1302,6 @@
 }
 
 .v3-faq h2 {
-  max-width: 13ch;
   font-size: clamp(2.2rem, 3.7vw, 3.35rem);
 }
 
@@ -1343,7 +1341,7 @@
 }
 
 .v3-faq details p {
-  max-width: 52rem;
+  text-wrap: pretty;
   padding: 0 2rem 1.25rem 0;
   color: var(--v2-ink-soft);
   font-size: 0.88rem;
@@ -1397,12 +1395,11 @@
 }
 
 .v3-cta-card h2 {
-  max-width: 12ch;
   font-size: clamp(2rem, 3.7vw, 3.25rem);
 }
 
 .v3-cta-card > p:not(.v2-eyebrow) {
-  max-width: 31rem;
+  text-wrap: pretty;
   color: var(--v2-ink-soft);
   line-height: 1.6;
 }
@@ -1416,10 +1413,6 @@
     grid-template-columns: 1fr;
   }
 
-  .v3-comparison-copy {
-    max-width: 48rem;
-  }
-
   .v3-steps,
   .v3-plans {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1427,10 +1420,6 @@
 
   .v3-faq-section {
     grid-template-columns: 1fr;
-  }
-
-  .v3-faq h2 {
-    max-width: none;
   }
 }
 
@@ -2667,7 +2656,6 @@ section.block > h2 {
 .lead {
   font-size: clamp(1rem, 2vw, 1.2rem);
   color: var(--ink-soft);
-  max-width: 36rem;
   text-wrap: pretty;
 }
 
@@ -2678,7 +2666,6 @@ section.band {
 section.band > h2 {
   font-size: clamp(1.4rem, 3vw, 2rem);
   margin-bottom: 0.6rem;
-  max-width: 32rem;
 }
 
 section.band > .lead {
@@ -3673,7 +3660,6 @@ section.band {
 
 section.band > h2,
 .section-heading h2 {
-  max-width: 22ch;
   margin-top: 0.55rem;
   color: var(--ink);
   font-size: clamp(2rem, 4.5vw, 3.5rem);
@@ -3685,10 +3671,6 @@ section.band > h2,
   gap: 2rem;
   align-items: end;
   justify-content: space-between;
-}
-
-.section-heading > .lead {
-  max-width: 27rem;
 }
 
 .comparison-band {
@@ -4042,7 +4024,6 @@ section.band > h2,
 }
 
 .access-side-card h2 {
-  max-width: 15ch;
   margin-block: 0.5rem 1.5rem;
   font-size: clamp(1.6rem, 3vw, 2.3rem);
 }
@@ -5360,7 +5341,7 @@ section.block > h2 {
 }
 
 .v2-hero-copy > p {
-  max-width: 34rem;
+  text-wrap: pretty;
   color: var(--v2-ink-soft);
   font-size: clamp(1.05rem, 1.8vw, 1.25rem);
   line-height: 1.65;
@@ -6156,7 +6137,6 @@ section.block > h2 {
 }
 
 .v2-final-cta h2 {
-  max-width: 17ch;
   color: white;
   font-size: clamp(2rem, 4vw, 3.4rem);
 }
@@ -6558,7 +6538,7 @@ section.block > h2 {
 }
 
 .feature-lock p {
-  max-width: 44rem;
+  text-wrap: pretty;
   margin: 0.35rem 0 0;
   color: var(--ink-soft);
 }
@@ -6875,7 +6855,7 @@ section.block > h2 {
 }
 
 .analytics-empty-state p {
-  max-width: 38rem;
+  text-wrap: pretty;
   margin: 0.3rem 0 0;
   color: var(--muted);
 }
@@ -7003,7 +6983,7 @@ section.block > h2 {
 }
 
 .analytics-privacy p {
-  max-width: 52rem;
+  text-wrap: pretty;
   margin: 0.3rem 0 0;
   color: var(--muted);
   font-size: 0.78rem;
@@ -7747,7 +7727,7 @@ body:has(aside[aria-label='Preferenze statistiche']) {
 .model-intro section > p {
   font-size: 1.12rem;
   line-height: 1.5;
-  max-width: 66ch;
+  text-wrap: pretty;
   color: var(--ink-soft);
   margin: 1rem 0 1.6rem;
 }

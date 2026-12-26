@@ -51,7 +51,7 @@
 .copy p {
   font-size: clamp(1.14rem, 1.58vw, 1.38rem);
   line-height: 1.45;
-  max-width: 38ch;
+  text-wrap: pretty;
   margin-top: 1.4rem;
   color: var(--ink-soft);
 }
