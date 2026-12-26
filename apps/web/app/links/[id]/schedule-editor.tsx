@@ -134,6 +134,11 @@ export function ScheduleEditor({
     String(Math.floor(testerMinutes / 60)).padStart(2, '0') +
     ':' +
     String(testerMinutes % 60).padStart(2, '0');
+  const ruleLabels = rules.map((rule) => ({
+    destination:
+      destinations.find((item) => item.id === rule.destinationId)?.label ?? 'Destinazione',
+    hours: ruleSummary(rule),
+  }));
   const result = simulate(config, rules, date + 'T' + testerTime);
   return (
     <form action={saveScheduleAction} className="schedule-editor-workspace">
@@ -143,18 +148,24 @@ export function ScheduleEditor({
       <input type="hidden" name="timezone" value={timezone} />
       <input type="hidden" name="rules" value={payload} />
 
-      <aside className="schedule-rule-list">
-        <div className="schedule-rule-list-heading">
-          <div>
-            <strong>Regole</strong>
-            <span>{rules.length}</span>
-          </div>
-          <p>La prima regola valida viene applicata.</p>
-        </div>
+      <aside className="schedule-rule-list" aria-label="Regole">
+        {ruleLabels.length > 0 && (
+          <label className="field schedule-rule-picker">
+            <span>Regola da modificare</span>
+            <select
+              value={selectedIndex}
+              onChange={(event) => setSelectedIndex(Number(event.target.value))}
+            >
+              {ruleLabels.map(({ destination, hours }, index) => (
+                <option key={index} value={index}>
+                  {destination} · {hours}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <div className="schedule-rule-items">
-          {rules.map((rule, index) => {
-            const destination =
-              destinations.find((item) => item.id === rule.destinationId)?.label ?? 'Destinazione';
+          {ruleLabels.map(({ destination, hours }, index) => {
             return (
               <button
                 type="button"
@@ -162,9 +173,8 @@ export function ScheduleEditor({
                 aria-pressed={selectedIndex === index}
                 onClick={() => setSelectedIndex(index)}
               >
-                <span>{rule.type === 'weekly' ? 'Fascia settimanale' : 'Periodo speciale'}</span>
                 <strong>{destination}</strong>
-                <small>{ruleSummary(rule)}</small>
+                <small>{hours}</small>
               </button>
             );
           })}
@@ -194,7 +204,6 @@ export function ScheduleEditor({
           <section key={selectedIndex} className="schedule-rule-editor">
             <div className="card-heading">
               <div>
-                <p className="eyebrow">Regola {selectedIndex + 1}</p>
                 <h3>
                   {selectedRule.type === 'weekly' ? 'Fascia settimanale' : 'Periodo speciale'}
                 </h3>
@@ -288,14 +297,18 @@ export function ScheduleEditor({
           </section>
         )}
 
-        <section className="schedule-tester">
-          <header>
-            <div>
-              <strong>Prova la programmazione</strong>
-              <p>Controlla la destinazione per un giorno e un orario.</p>
-            </div>
-            <span>{timezone}</span>
-          </header>
+        <div className="schedule-save-bar">
+          <span role="status">
+            {JSON.stringify(initialRules) === JSON.stringify(rules)
+              ? 'Nessuna modifica'
+              : 'Modifiche da salvare'}
+          </span>
+          <button type="submit" className="btn btn-accent">
+            Salva programmazione
+          </button>
+        </div>
+        <details className="schedule-tester">
+          <summary>Prova la programmazione</summary>
           <div className="field-grid">
             <label className="field">
               Data da provare
@@ -314,22 +327,13 @@ export function ScheduleEditor({
             </label>
           </div>
           <div className="schedule-tester-result" aria-live="polite">
-            <span>Simulazione con le regole in modifica e il link pubblicato</span>
             <strong>{result.label}</strong>
             <small>{result.reason}</small>
             <small>
-              La simulazione usa le verifiche di sicurezza disponibili oggi. Le destinazioni saranno
-              ricontrollate nel tempo.
+              La prova include le modifiche in corso e le verifiche di sicurezza attuali.
             </small>
           </div>
-        </section>
-
-        <div className="schedule-save-bar">
-          <span>{rules.length === 1 ? '1 regola' : `${rules.length} regole`} da salvare</span>
-          <button type="submit" className="btn">
-            Salva programmazione
-          </button>
-        </div>
+        </details>
       </div>
     </form>
   );

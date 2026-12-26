@@ -1,6 +1,7 @@
 'use client';
 import { FormActivity, useExportFeedback } from '@/components/action-feedback';
 
+import { previewUrl } from './preview-url';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { saveQrDesignAction } from '@/app/actions';
@@ -27,19 +28,7 @@ export function QrDesigner({
   const [logoVersion, setLogoVersion] = useState(0);
   const [logoStatus, setLogoStatus] = useState('');
   const requestedPreviewSrc = useMemo(
-    () =>
-      `/api/qr/${smartLinkId}/preview?` +
-      new URLSearchParams({
-        fg: design.foreground.slice(1),
-        bg: design.background.slice(1),
-        module: design.moduleShape,
-        finder: design.finderShape,
-        backgroundShape: design.backgroundShape,
-        padding: String(design.padding),
-        radius: String(design.borderRadius),
-        frame: design.frameText,
-        logoVersion: String(logoVersion),
-      }).toString(),
+    () => previewUrl(smartLinkId, design, logoVersion),
     [design, logoVersion, smartLinkId],
   );
   const { feedback, complete, clear } = useExportFeedback();
@@ -110,7 +99,6 @@ export function QrDesigner({
       {feedback}
       <aside className="qr-studio-sidebar">
         <div className="qr-preview">
-          <span className="status-chip">Anteprima</span>
           {preview.error ? (
             <p role="alert">{preview.error}</p>
           ) : (
@@ -204,7 +192,11 @@ export function QrDesigner({
 
           <div className="qr-save-bar">
             <p>Il design viene applicato ai prossimi download.</p>
-            <button type="submit" className="btn" disabled={logoBusy || Boolean(preview.error)}>
+            <button
+              type="submit"
+              className="btn btn-accent"
+              disabled={logoBusy || Boolean(preview.error)}
+            >
               Salva design
             </button>
           </div>

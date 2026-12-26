@@ -1,10 +1,11 @@
-import { ThemeSwitch } from '@/components/theme-switch';
+import { toEditorRules } from '../editor-rules';
+import { WorkspaceBar, WorkspaceHeader } from '../workspace-header';
+import { computeLiveState } from '@/lib/resolution';
 import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { entitlementsFor } from '@puntaqui/billing';
 import { getLinkStats, getSmartLinkDetail, type StatsPeriodDays } from '@puntaqui/db';
-import { BrandLogo } from '@/components/brand';
 import { getOwnWorkspace, requireSession } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 
@@ -12,12 +13,6 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Statistiche' };
 
 const PERIODS: StatsPeriodDays[] = [7, 30, 90];
-const STATUS_LABELS: Record<string, string> = {
-  draft: 'Bozza',
-  published: 'Attivo',
-  paused: 'In pausa',
-  archived: 'Archiviato',
-};
 const SOURCE_LABELS: Record<string, string> = {
   qr: 'QR',
   direct: 'Link diretto',
@@ -215,52 +210,30 @@ export default async function StatsPage({
 
   const link = detail.value;
   const data = stats.value;
-  const shortUrl = `https://${link.hostname}/${link.slug}`;
+  const live =
+    link.status === 'published' &&
+    computeLiveState(link.compiledConfig, link.timezone).kind === 'redirect';
   const averagePerDay = data.totalScans / periodDays;
   const peakDay = data.timeline.reduce((peak, day) => (day.scans > peak.scans ? day : peak));
   const hasScans = data.totalScans > 0;
 
   return (
     <>
-      <header className="shell topbar app-topbar">
-        <Link href="/dashboard" className="wordmark">
-          <BrandLogo compact />
-        </Link>
-        <nav>
-          <ThemeSwitch />
-          <Link href="/dashboard">I miei link</Link>
-          <Link href="/links/new">Nuovo</Link>
-        </nav>
-      </header>
-
-      <main className="shell stats-workspace">
-        <header className="link-workspace-header">
-          <div>
-            <div className="workspace-title-row">
-              <h1>{link.title}</h1>
-              <span className={`tag tag-${link.status}`}>{STATUS_LABELS[link.status]}</span>
-            </div>
-            <span className="workspace-short-url num">{shortUrl}</span>
-          </div>
-          <div className="workspace-header-actions">
-            <a className="btn btn-ghost" href={`/links/${link.id}/stats/csv?periodo=${periodDays}`}>
-              Esporta CSV
-            </a>
-            <Link className="btn btn-ghost" href={`/links/${link.id}`}>
-              Gestisci link
-            </Link>
-            {link.status === 'published' && (
-              <a className="btn" href={shortUrl} target="_blank" rel="noreferrer">
-                Apri il link
-              </a>
-            )}
-          </div>
-        </header>
-
+      <WorkspaceBar />
+      <main className="shell manage-area stats-workspace">
+        <WorkspaceHeader
+          link={link}
+          section="stats"
+          live={live}
+          ruleCount={toEditorRules(link.rules, link.timezone).length}
+        >
+          <a className="btn btn-accent" href={`/links/${link.id}/stats/csv?periodo=${periodDays}`}>
+            Esporta CSV
+          </a>
+        </WorkspaceHeader>
         <section className="analytics-toolbar" aria-labelledby="stats-heading">
           <div>
             <h2 id="stats-heading">Statistiche</h2>
-            <p>Fuso Europe/Rome. I dati si aggiornano con ogni scansione valida.</p>
           </div>
           <nav className="period-switcher" aria-label="Periodo delle statistiche">
             {availablePeriods.map((period) => (
@@ -301,7 +274,6 @@ export default async function StatsPage({
         <section className="analytics-panel analytics-trend-panel">
           <header className="analytics-panel-head">
             <div>
-              <p className="eyebrow">Ultimi {periodDays} giorni</p>
               <h2>Andamento giornaliero</h2>
             </div>
             {hasScans && (

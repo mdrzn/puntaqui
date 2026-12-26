@@ -336,6 +336,9 @@ test.describe.serial('production browser workflow', () => {
     await expect(page.locator('.tag')).toHaveText('Attivo');
     await page.getByRole('button', { name: 'Metti in pausa' }).click();
     await expect(page.locator('.tag')).toHaveText('In pausa');
+    await page.locator('.workspace-tabs').getByRole('link', { name: 'Panoramica' }).click();
+    await expect(page.getByText('QR in pausa', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Apri il link' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Riattiva' }).click();
     await expect(page.locator('.tag')).toHaveText('Attivo');
   });
@@ -373,7 +376,9 @@ test.describe.serial('production browser workflow', () => {
     dinner = destinations
       .locator('[data-destination-id]')
       .filter({ hasText: 'Menu cena rinominato' });
-    await dinner.locator('summary').click();
+    if (!(await dinner.evaluate((element) => (element as HTMLDetailsElement).open))) {
+      await dinner.locator('summary').click();
+    }
     await dinner.getByRole('button', { name: 'Rendi predefinita' }).click();
     await expect(dinner.getByText('predefinita')).toBeVisible();
 
@@ -396,7 +401,13 @@ test.describe.serial('production browser workflow', () => {
     await schedule.getByLabel('Destinazione').selectOption({ label: 'Menu cena rinominato' });
     await schedule.getByLabel('Dalle').fill('00:00');
     await schedule.getByLabel('Alle (esclusa)').fill('23:59');
+    await schedule.getByText('Prova la programmazione').click();
+    await expect(schedule.getByLabel('Data da provare')).toBeVisible();
+    await expect(schedule.getByText('Modifiche da salvare')).toBeVisible();
     await schedule.getByRole('button', { name: 'Salva programmazione' }).click();
+    await expect(schedule.getByText('Nessuna modifica')).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(schedule.getByLabel('Regola da modificare')).toBeVisible();
     await expect(schedule.getByLabel('Destinazione')).toHaveValue(/.+/);
     await expect(schedule.getByLabel('Destinazione').locator('option:checked')).toHaveText(
       'Menu cena rinominato',
@@ -406,13 +417,57 @@ test.describe.serial('production browser workflow', () => {
   test('sets and clears a manual override', async ({ page }) => {
     await login(page);
     await page.goto(`/links/${smartLinkId}`);
-    const override = page.locator('.override-card');
-    await override.getByLabel('Forza destinazione').selectOption({ label: 'Menu cena rinominato' });
+    const trigger = page.getByRole('button', { name: 'Cambia pagina' });
+    await trigger.click();
+    const override = page.getByRole('dialog', { name: 'Cambio temporaneo' });
+    await override.getByLabel('Destinazione').selectOption({ label: 'Menu cena rinominato' });
     await override.getByLabel('Durata').selectOption('manual');
-    await override.getByRole('button', { name: 'Attiva override' }).click();
-    await expect(override.getByText(/forzata su/i)).toContainText('Menu cena rinominato');
-    await override.getByRole('button', { name: 'Disattiva override' }).click();
-    await expect(override.getByRole('button', { name: 'Attiva override' })).toBeVisible();
+    await override.getByRole('button', { name: 'Applica il cambio' }).click();
+    await expect(page.locator('.temporary-active')).toContainText('Menu cena rinominato');
+    await page.getByRole('button', { name: 'Ripristina gli orari' }).click();
+    await expect(trigger).toBeVisible();
+  });
+
+  test('the overview shows the saved QR, keeps actions compact and explains the next change', async ({
+    page,
+    context,
+  }) => {
+    await login(page);
+    await context.grantPermissions(['clipboard-write', 'clipboard-read']);
+    await page.goto(`/links/${smartLinkId}`);
+    await expect(page.getByRole('heading', { name: 'Destinazione attuale' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Panoramica' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Copia link' }).click();
+    await expect(page.getByText('Copiato', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'https://pqui.it/browser-test-link',
+    );
+    await page.getByRole('button', { name: 'Duplica QR' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Duplica QR' });
+    await expect(dialog.getByLabel('Nuovo indirizzo breve')).toHaveValue('browser-test-link-copia');
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+    await expect(page.getByRole('button', { name: 'Duplica QR' })).toBeFocused();
+    const qr = page.getByRole('img', { name: 'Anteprima del QR salvato' });
+    await expect
+      .poll(() => qr.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    for (const width of [1366, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expectNoHorizontalPageOverflow(page);
+      const h = await page.locator('#overview-heading').boundingBox();
+      expect(h!.y).toBeLessThan(width === 1366 ? 300 : 430);
+    }
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: 'Scarica PNG' }).click(),
+    ]);
+    expect(decodePng(await readFile(await download.path()))).toBe(
+      'https://pqui.it/browser-test-link?src=qr',
+    );
+    await page.locator('.workspace-tabs').getByRole('link', { name: 'Statistiche' }).click();
+    await expect(page).toHaveURL(/\/stats$/);
+    await expect(page.locator('.workspace-tabs [aria-current]')).toHaveText('Statistiche');
   });
 
   test('renders QR exports and the analytics workspace', async ({ page }) => {

@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react';
 
 export type IconName =
+  | 'copy'
+  | 'external'
+  | 'plus'
+  | 'close'
   | 'arrow'
   | 'wifi'
   | 'eye'
@@ -28,6 +32,17 @@ export type IconName =
   | 'team';
 
 const paths: Record<IconName, ReactNode> = {
+  copy: (
+    <>
+      <rect x="8" y="8" width="13" height="13" rx="3" />
+      <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2" />
+    </>
+  ),
+  external: (
+    <path d="M14 4h6v6m0-6L10 14m0-9H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4" />
+  ),
+  plus: <path d="M5 12h14M12 5v14" />,
+  close: <path d="M5 5l14 14m0-14L5 19" />,
   arrow: <path d="m9 6 6 6-6 6M4 12h11" />,
   wifi: (
     <path d="M2 8a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0m-9.6 3.8a5 5 0 0 1 6.2 0M12 19h.01" />

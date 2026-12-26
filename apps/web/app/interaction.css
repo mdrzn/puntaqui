@@ -164,38 +164,13 @@ html {
   }
 }
 
-@media (max-width: 520px) {
-  .app-topbar:has(+ .link-workspace) {
-    padding-top: 0.8rem;
-    padding-bottom: 0.4rem;
-    row-gap: 0.55rem;
-  }
-  .app-topbar:has(+ .link-workspace) nav {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .app-topbar:has(+ .link-workspace) nav a {
-    padding-block: 0.45rem;
-    font-weight: 600;
-  }
-  .app-topbar:has(+ .link-workspace) nav .theme-switch {
-    position: absolute;
-    top: 0.55rem;
-    right: clamp(1rem, 4vw, 2.5rem);
-  }
-}
-
-/* Workspace navigation stays available without two stacked sticky headers. */
-body:has(> .app-topbar, > .app-header) {
+body:has(> .app-topbar, > .app-header, > .manage-bar) {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
 }
-body:has(> .app-topbar, > .app-header) > main {
+body:has(> .app-topbar, > .app-header, > .manage-bar) > main {
   flex: 1;
-}
-.app-topbar:has(+ .link-workspace) {
-  position: relative;
 }
 .dashboard-title + .hint,
 .board-row .hint {

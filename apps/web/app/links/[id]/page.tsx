@@ -1,5 +1,8 @@
 import { FormActivity } from '@/components/action-feedback';
-import { ThemeSwitch } from '@/components/theme-switch';
+import { WorkspaceBar, WorkspaceHeader, SECTIONS, type SectionId } from './workspace-header';
+import { WorkspaceDialog } from './workspace-controls';
+import { Overview } from './overview';
+import { previewUrl } from './preview-url';
 import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -9,30 +12,21 @@ import { getQrDesign, getSmartLinkDetail } from '@puntaqui/db';
 import {
   createLinkAction,
   addDestinationAction,
-  clearOverrideAction,
   linkStateAction,
   setDefaultDestinationAction,
-  setOverrideAction,
   updateDestinationSettingsAction,
   updateDestinationUrlAction,
   updateLinkSettingsAction,
 } from '@/app/actions';
-import { BrandLogo } from '@/components/brand';
 import { getOwnWorkspace, requireSession } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { hasQrLogo } from '@/lib/qr-logo';
-import { computeLiveState, formatInstant } from '@/lib/resolution';
+import { computeLiveState } from '@/lib/resolution';
 import { QrDesigner } from './qr-designer';
-import { ScheduleEditor, type EditorRule } from './schedule-editor';
+import { toEditorRules } from './editor-rules';
+import { ScheduleEditor } from './schedule-editor';
 
 export const dynamic = 'force-dynamic';
-
-const STATUS_LABELS: Record<string, string> = {
-  draft: 'Bozza',
-  published: 'Attivo',
-  paused: 'In pausa',
-  archived: 'Archiviato',
-};
 
 const SAFETY_LABELS: Record<string, string> = {
   pending: 'In verifica',
@@ -65,71 +59,6 @@ const COMMON_TIMEZONES = [
   'America/New_York',
   'Asia/Tokyo',
 ] as const;
-
-const SECTIONS = [
-  { id: 'panoramica', label: 'Panoramica' },
-  { id: 'destinazioni', label: 'Destinazioni' },
-  { id: 'programmazione', label: 'Programmazione' },
-  { id: 'qr', label: 'QR e stampa' },
-  { id: 'impostazioni', label: 'Impostazioni' },
-] as const;
-
-type SectionId = (typeof SECTIONS)[number]['id'];
-
-interface WeeklyConfiguration {
-  intervals: Array<{ day: number; start: string; end: string }>;
-}
-
-interface DateRangeConfiguration {
-  startsAt: string;
-  endsAt: string;
-}
-
-function toEditorRules(
-  rules: Array<{ destinationId: string; type: string; configuration: unknown }>,
-  timezone: string,
-): EditorRule[] {
-  const editorRules: EditorRule[] = [];
-  for (const rule of rules) {
-    if (rule.type === 'weekly') {
-      const configuration = rule.configuration as WeeklyConfiguration;
-      const byWindow = new Map<string, number[]>();
-      for (const interval of configuration.intervals) {
-        const key = `${interval.start}|${interval.end}`;
-        byWindow.set(key, [...(byWindow.get(key) ?? []), interval.day]);
-      }
-      for (const [window, days] of byWindow) {
-        const [start = '', end = ''] = window.split('|');
-        editorRules.push({
-          type: 'weekly',
-          destinationId: rule.destinationId,
-          days: days.sort((a, b) => a - b),
-          start,
-          end,
-          startsAtLocal: '',
-          endsAtLocal: '',
-        });
-      }
-    } else if (rule.type === 'date_range') {
-      const configuration = rule.configuration as DateRangeConfiguration;
-      const toLocal = (iso: string) =>
-        Temporal.Instant.from(new Date(iso).toISOString())
-          .toZonedDateTimeISO(timezone)
-          .toPlainDateTime()
-          .toString({ smallestUnit: 'minute' });
-      editorRules.push({
-        type: 'date_range',
-        destinationId: rule.destinationId,
-        days: [],
-        start: '',
-        end: '',
-        startsAtLocal: toLocal(configuration.startsAt),
-        endsAtLocal: toLocal(configuration.endsAt),
-      });
-    }
-  }
-  return editorRules;
-}
 
 function selectedSection(value: string | undefined): SectionId {
   return SECTIONS.some((section) => section.id === value) ? (value as SectionId) : 'panoramica';
@@ -174,12 +103,8 @@ export default async function LinkDetailPage({
   const qrHasLogo = await hasQrLogo(id);
   const live = computeLiveState(link.compiledConfig, link.timezone);
   const shortUrl = `https://${link.hostname}/${link.slug}`;
-  const overrideDestination =
-    link.manualOverride === null
-      ? undefined
-      : link.destinations.find(
-          (destination) => destination.id === link.manualOverride?.destinationId,
-        );
+  const design = { ...qrDesign.value, frameText: qrDesign.value.frameText ?? '' };
+  const editorRules = toEditorRules(link.rules, link.timezone);
   const safeDestinations = link.destinations.filter(
     (destination) => destination.enabled && destination.safetyStatus === 'safe',
   ).length;
@@ -196,88 +121,63 @@ export default async function LinkDetailPage({
   const unchecked = link.destinations.filter(
     (d) => d.enabled && requiredIds.has(d.id) && d.safetyStatus !== 'safe',
   );
-  const routingTitle =
-    live.kind === 'redirect'
-      ? 'Redirect attivo'
-      : routingBlocked
-        ? 'Redirect non disponibile'
-        : link.status === 'draft'
-          ? 'Link ancora in bozza'
-          : link.status === 'paused'
-            ? 'Link in pausa'
-            : 'Link non operativo';
-
   return (
     <>
-      <header className="shell topbar app-topbar">
-        <Link href="/dashboard" className="wordmark">
-          <BrandLogo compact />
-        </Link>
-        <nav>
-          <ThemeSwitch />
-          <Link href={`/links/${id}/stats`}>Statistiche</Link>
-          <Link href="/dashboard">I miei link</Link>
-          <Link href="/links/new">Nuovo</Link>
-        </nav>
-      </header>
-
-      <main className="shell link-workspace">
-        <header className="link-workspace-header">
-          <div>
-            <div className="workspace-title-row">
-              <h1>{link.title}</h1>
-              <span className={`tag tag-${link.status}`}>{STATUS_LABELS[link.status]}</span>
-            </div>
-            {liveLink ? (
-              <a
-                className="workspace-short-url num"
-                href={shortUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {shortUrl}
-              </a>
-            ) : (
-              <span className="workspace-short-url num">{shortUrl}</span>
-            )}
-          </div>
-          <div className="workspace-header-actions">
-            {liveLink ? (
-              <>
-                <a className="btn btn-ghost" href={shortUrl} target="_blank" rel="noreferrer">
-                  Apri il link
-                </a>
-                {activeSection !== 'qr' && (
-                  <Link className="btn btn-accent" href={'/links/' + id + '?sezione=qr'}>
-                    Scarica il QR
-                  </Link>
-                )}
-              </>
-            ) : link.status === 'archived' ? null : !workspace.emailVerifiedAt ? (
-              <Link className="btn btn-accent" href="/verifica-email">
-                Verifica la tua email
-              </Link>
-            ) : unchecked.length > 0 || routingBlocked ? (
-              <Link className="btn btn-accent" href={'/links/' + id + '?sezione=destinazioni'}>
-                Controlla le destinazioni
-              </Link>
-            ) : activeSection !== 'impostazioni' ? (
-              <form action={linkStateAction}>
-                <FormActivity label="Aggiornamento…" />
-                <input type="hidden" name="smartLinkId" value={link.id} />
-                <ReturnSection value={activeSection} />
-                <button
-                  type="submit"
-                  className="btn btn-accent"
-                  name="intent"
-                  value={link.status === 'paused' ? 'resume' : 'publish'}
-                >
-                  {link.status === 'paused' ? 'Riattiva' : 'Pubblica'}
-                </button>
+      <WorkspaceBar />
+      <main className="shell manage-area link-workspace">
+        <WorkspaceHeader
+          link={link}
+          section={activeSection}
+          live={liveLink}
+          ruleCount={editorRules.length}
+        >
+          {activeSection === 'panoramica' && (
+            <WorkspaceDialog title="Duplica QR" icon="copy" action="Duplica QR">
+              <p>
+                La nuova bozza conserva destinazioni, orari e aspetto. Le statistiche ripartono da
+                zero.
+              </p>
+              <form action={createLinkAction}>
+                <FormActivity label="Creo il link…" />
+                <input type="hidden" name="duplicate" value={link.id} />
+                <label className="field">
+                  Nuovo indirizzo breve
+                  <input
+                    name="slug"
+                    required
+                    maxLength={64}
+                    pattern="[a-z0-9-]+"
+                    defaultValue={link.slug.slice(0, 57) + '-copia'}
+                  />
+                </label>
+                <button className="btn btn-accent">Crea copia</button>
               </form>
-            ) : null}
-          </div>
-        </header>
+            </WorkspaceDialog>
+          )}
+          {liveLink || link.status === 'archived' ? null : !workspace.emailVerifiedAt ? (
+            <Link className="btn btn-accent" href="/verifica-email">
+              Verifica la tua email
+            </Link>
+          ) : unchecked.length > 0 || routingBlocked ? (
+            <Link className="btn btn-accent" href={'/links/' + id + '?sezione=destinazioni'}>
+              Controlla le destinazioni
+            </Link>
+          ) : activeSection !== 'impostazioni' ? (
+            <form action={linkStateAction}>
+              <FormActivity label="Aggiornamento…" />
+              <input type="hidden" name="smartLinkId" value={link.id} />
+              <ReturnSection value={activeSection} />
+              <button
+                type="submit"
+                className="btn btn-accent"
+                name="intent"
+                value={link.status === 'paused' ? 'resume' : 'publish'}
+              >
+                {link.status === 'paused' ? 'Riattiva' : 'Pubblica'}
+              </button>
+            </form>
+          ) : null}
+        </WorkspaceHeader>
 
         {link.status === 'draft' && activeSection === 'panoramica' && (
           <div className="notice" role="status">
@@ -296,22 +196,6 @@ export default async function LinkDetailPage({
             )}
           </div>
         )}
-        <nav className="workspace-tabs" aria-label="Gestione Smart Link">
-          {SECTIONS.map((section) => (
-            <Link
-              key={section.id}
-              href={`/links/${id}?sezione=${section.id}`}
-              aria-current={activeSection === section.id ? 'page' : undefined}
-            >
-              {section.label}
-              {section.id === 'destinazioni' && <span>{link.destinations.length}</span>}
-              {section.id === 'programmazione' && (
-                <span>{toEditorRules(link.rules, link.timezone).length}</span>
-              )}
-            </Link>
-          ))}
-        </nav>
-
         {query.errore !== undefined && (
           <p className="notice" role="alert">
             {ERROR_MESSAGES[query.errore] ?? 'Operazione non riuscita.'}
@@ -319,175 +203,28 @@ export default async function LinkDetailPage({
         )}
 
         {activeSection === 'panoramica' && (
-          <section className="workspace-section" aria-labelledby="overview-heading">
-            <div className="section-heading">
-              <div>
-                <h2 id="overview-heading">Panoramica</h2>
-              </div>
-              <span
-                className={`routing-state routing-state-${routingBlocked ? 'blocked' : live.kind}`}
-              >
-                {routingTitle}
-              </span>
-            </div>
-
-            <details className="workspace-card">
-              <summary>Duplica QR</summary>
-              <p>
-                Copia destinazioni, regole e grafica in una nuova bozza. Statistiche e modifiche
-                temporanee restano sul link originale.
-              </p>
-              <form action={createLinkAction}>
-                <FormActivity label="Creo il link…" />
-                <input type="hidden" name="duplicate" value={link.id} />
-                <label className="field">
-                  Nuovo indirizzo breve
-                  <input
-                    name="slug"
-                    required
-                    maxLength={64}
-                    pattern="[a-z0-9-]+"
-                    defaultValue={link.slug.slice(0, 57) + '-copia'}
-                  />
-                </label>
-                <button className="btn">Crea copia</button>
-              </form>
-            </details>
-            <div className="overview-grid">
-              <article className={`current-route-card ${routingBlocked ? 'is-blocked' : ''}`}>
-                <p className="hint">
-                  {liveLink ? 'Destinazione attuale' : 'Destinazione prevista'}
-                </p>
-                <h3>{live.activeLabel ?? live.reasonLabel}</h3>
-                {live.activeUrl !== null && (
-                  <p className="current-route-url num">{live.activeUrl}</p>
-                )}
-                <p>{live.reasonLabel}</p>
-                {live.next.length > 0 && (
-                  <div className="route-next">
-                    <strong>Prossimi cambi</strong>
-                    <ul>
-                      {live.next.map((transition) => (
-                        <li key={transition.at}>
-                          <span>{transition.whenLabel}</span>
-                          <b>{transition.destinationLabel}</b>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </article>
-
-              <div className="overview-facts">
-                <Link href={`/links/${id}?sezione=destinazioni`}>
-                  <span>Destinazioni utilizzabili</span>
-                  <strong>
-                    {safeDestinations} su {link.destinations.length}
-                  </strong>
-                  <small>Predefinita: {defaultDestination?.label ?? 'da scegliere'}</small>
-                </Link>
-                <Link href={`/links/${id}?sezione=programmazione`}>
-                  <span>Regole programmate</span>
-                  <strong>{toEditorRules(link.rules, link.timezone).length}</strong>
-                  <small>Fuso orario: {link.timezone}</small>
-                </Link>
-                <Link href={`/links/${id}?sezione=qr`}>
-                  <span>QR stampato</span>
-                  <strong>{liveLink ? 'Pronto da provare' : 'Link non attivo'}</strong>
-                  <small>Codifica l&apos;URL PuntaQui, non la destinazione</small>
-                </Link>
-              </div>
-            </div>
-
-            {entitlements.manualOverrides ? (
-              <article className="workspace-card override-card">
-                <div className="card-heading">
-                  <div>
-                    <h2>Override manuale</h2>
-                  </div>
-                  {link.manualOverride !== null && (
-                    <span className="status-chip status-chip-warn">Attivo</span>
-                  )}
-                </div>
-                {link.manualOverride !== null ? (
-                  <div className="override-active">
-                    <p>
-                      La destinazione è forzata su{' '}
-                      <strong>{overrideDestination?.label ?? 'destinazione'}</strong>{' '}
-                      {link.manualOverride.endsAt !== null
-                        ? `fino a ${formatInstant(link.manualOverride.endsAt.toISOString(), link.timezone)}.`
-                        : link.manualOverride.mode === 'until_next_rule'
-                          ? 'fino alla prossima regola programmata.'
-                          : 'finché non la disattivi.'}
-                    </p>
-                    <form action={clearOverrideAction}>
-                      <FormActivity />
-                      <input type="hidden" name="smartLinkId" value={link.id} />
-                      <ReturnSection value="panoramica" />
-                      <button type="submit" className="btn btn-ghost">
-                        Disattiva override
-                      </button>
-                    </form>
-                  </div>
-                ) : (
-                  <form action={setOverrideAction} className="override-form">
-                    <FormActivity />
-                    <input type="hidden" name="smartLinkId" value={link.id} />
-                    <ReturnSection value="panoramica" />
-                    <label className="field">
-                      <span>Forza destinazione</span>
-                      <select name="destinationId" required>
-                        {link.destinations.map((destination) => (
-                          <option key={destination.id} value={destination.id}>
-                            {destination.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="field">
-                      <span>Durata</span>
-                      <select name="duration" defaultValue="1">
-                        <option value="1">Per 1 ora</option>
-                        <option value="4">Per 4 ore</option>
-                        <option value="24">Per 24 ore</option>
-                        <option value="next_rule">Fino alla prossima regola</option>
-                        <option value="manual">Finché non lo disattivo</option>
-                      </select>
-                    </label>
-                    <button type="submit" className="btn">
-                      Attiva override
-                    </button>
-                  </form>
-                )}
-              </article>
-            ) : (
-              <article className="workspace-card feature-lock">
-                <div>
-                  <p className="eyebrow">Incluso</p>
-                  <h2>Override manuale</h2>
-                  <p>Forza subito una destinazione e scegli quando tornare alle regole normali.</p>
-                </div>
-                <Link href="/gratuito" className="btn btn-ghost">
-                  Funzioni e limiti
-                </Link>
-              </article>
-            )}
-          </section>
+          <Overview
+            link={link}
+            live={live}
+            canOverride={entitlements.manualOverrides}
+            previewUrl={previewUrl(link.id, design)}
+          />
         )}
 
         {activeSection === 'destinazioni' && (
           <section className="workspace-section" aria-labelledby="destinations-heading">
             <div className="section-heading">
               <div>
-                <h2 id="destinations-heading">Destinazioni</h2>
-                <p>
-                  Configura gli indirizzi disponibili. Solo quelli attivi e verificati possono
-                  ricevere visite.
-                </p>
+                <h2 id="destinations-heading">
+                  {safeDestinations === 1
+                    ? '1 destinazione pronta'
+                    : safeDestinations + ' destinazioni pronte'}{' '}
+                  su {link.destinations.length}
+                </h2>
               </div>
               {link.destinations.length < entitlements.maxDestinationsPerLink ? (
                 <details className="add-destination">
-                  <summary className="btn">Aggiungi destinazione</summary>
+                  <summary className="btn btn-accent">Aggiungi destinazione</summary>
                   <form action={addDestinationAction}>
                     <FormActivity />
                     <input type="hidden" name="smartLinkId" value={link.id} />
@@ -513,29 +250,32 @@ export default async function LinkDetailPage({
             </div>
 
             <div className="destination-list">
-              {link.destinations.map((destination, index) => (
+              {link.destinations.map((destination) => (
                 <details
                   className="destination-item"
                   key={destination.id}
                   data-destination-id={destination.id}
-                  open={index === 0}
+                  open={link.destinations.length === 1}
                 >
                   <summary>
-                    <span className="destination-index">{String(index + 1).padStart(2, '0')}</span>
                     <span className="destination-summary-main">
                       <strong>{destination.label}</strong>
                       <small className="num">{destination.currentUrl ?? 'Nessun URL'}</small>
                     </span>
-                    <span className={`safety-chip safety-${safetyTone(destination.safetyStatus)}`}>
-                      {SAFETY_LABELS[destination.safetyStatus ?? 'pending'] ?? 'In verifica'}
+                    <span className="destination-flags">
+                      <span
+                        className={`safety-chip safety-${safetyTone(destination.safetyStatus)}`}
+                      >
+                        {SAFETY_LABELS[destination.safetyStatus ?? 'pending'] ?? 'In verifica'}
+                      </span>
+                      {link.defaultDestinationId === destination.id && (
+                        <span className="status-chip">Predefinita</span>
+                      )}
+                      {!destination.enabled && (
+                        <span className="status-chip status-chip-muted">Disattivata</span>
+                      )}
                     </span>
-                    {link.defaultDestinationId === destination.id && (
-                      <span className="status-chip">Predefinita</span>
-                    )}
-                    {!destination.enabled && (
-                      <span className="status-chip status-chip-muted">Disattivata</span>
-                    )}
-                    <span className="destination-expand">Modifica</span>
+                    <span className="destination-expand" aria-hidden="true" />
                   </summary>
                   <div className="destination-editor">
                     <form
@@ -609,10 +349,12 @@ export default async function LinkDetailPage({
           <section className="workspace-section" aria-labelledby="schedule-heading">
             <div className="section-heading">
               <div>
-                <h2 id="schedule-heading">Programmazione</h2>
+                <h2 id="schedule-heading" className="visually-hidden">
+                  Programmazione
+                </h2>
                 <p>
-                  Fuori dalle fasce viene usata la destinazione predefinita:{' '}
-                  {defaultDestination?.label ?? 'nessuna'}.
+                  Fuori orario il QR apre{' '}
+                  <strong>{defaultDestination?.label ?? 'la pagina predefinita'}</strong>.
                 </p>
               </div>
               <span className="timezone-chip">{link.timezone}</span>
@@ -627,7 +369,7 @@ export default async function LinkDetailPage({
                 }))}
                 config={link.compiledConfig}
                 today={Temporal.Now.plainDateISO(link.timezone).toString()}
-                initialRules={toEditorRules(link.rules, link.timezone)}
+                initialRules={editorRules}
               />
             ) : (
               <div className="workspace-card feature-lock">
@@ -645,41 +387,24 @@ export default async function LinkDetailPage({
 
         {activeSection === 'qr' && (
           <section className="workspace-section" aria-labelledby="qr-heading">
-            <div className="section-heading">
-              <div>
-                <h2 id="qr-heading">QR e stampa</h2>
-                <p>
-                  Il codice punta sempre a {shortUrl}?src=qr. Le destinazioni possono cambiare senza
-                  ristamparlo.
-                </p>
-              </div>
-            </div>
+            <h2 className="visually-hidden" id="qr-heading">
+              QR e stampa
+            </h2>
             <QrDesigner
               smartLinkId={link.id}
               shortUrl={`${shortUrl}?src=qr`}
               customizationAllowed={entitlements.customQrDesign}
               initialHasLogo={qrHasLogo}
-              initialDesign={{
-                foreground: qrDesign.value.foreground,
-                background: qrDesign.value.background,
-                moduleShape: qrDesign.value.moduleShape,
-                finderShape: qrDesign.value.finderShape,
-                backgroundShape: qrDesign.value.backgroundShape,
-                padding: qrDesign.value.padding,
-                borderRadius: qrDesign.value.borderRadius,
-                frameText: qrDesign.value.frameText ?? '',
-              }}
+              initialDesign={design}
             />
           </section>
         )}
 
         {activeSection === 'impostazioni' && (
           <section className="workspace-section" aria-labelledby="settings-heading">
-            <div className="section-heading">
-              <div>
-                <h2 id="settings-heading">Impostazioni link</h2>
-              </div>
-            </div>
+            <h2 className="visually-hidden" id="settings-heading">
+              Impostazioni link
+            </h2>
             <div className="settings-grid">
               <article className="workspace-card">
                 <h3>Nome e fuso orario</h3>
@@ -710,7 +435,7 @@ export default async function LinkDetailPage({
                       ))}
                     </select>
                   </label>
-                  <button type="submit" className="btn">
+                  <button type="submit" className="btn btn-accent">
                     Salva impostazioni
                   </button>
                 </form>
@@ -718,7 +443,13 @@ export default async function LinkDetailPage({
               <article className="workspace-card">
                 <h3>Pubblicazione</h3>
                 <p>
-                  Stato attuale: <strong>{STATUS_LABELS[link.status]}</strong>.
+                  {link.status === 'published'
+                    ? 'Puoi interrompere le scansioni e riattivarle in seguito.'
+                    : link.status === 'archived'
+                      ? 'Il link è archiviato.'
+                      : link.status === 'paused'
+                        ? 'Le scansioni sono in pausa.'
+                        : 'Pubblica il link per abilitare le scansioni.'}
                 </p>
                 <form action={linkStateAction} className="lifecycle-actions">
                   <FormActivity label="Aggiornamento…" />
@@ -730,7 +461,7 @@ export default async function LinkDetailPage({
                     </button>
                   )}
                   {link.status === 'published' && (
-                    <button type="submit" name="intent" value="pause" className="btn">
+                    <button type="submit" name="intent" value="pause" className="btn btn-ghost">
                       Metti in pausa
                     </button>
                   )}
@@ -740,17 +471,12 @@ export default async function LinkDetailPage({
                     </button>
                   )}
                 </form>
-                {link.status === 'draft' && (
-                  <p className="hint">Una bozza non risponde ai visitatori.</p>
-                )}
               </article>
               {link.status !== 'archived' && (
                 <article className="workspace-card danger-card">
                   <div>
                     <h3>Archivia link</h3>
-                    <p>
-                      Il redirect viene disattivato e il link scompare dall&apos;elenco operativo.
-                    </p>
+                    <p>Il link smette di funzionare e scompare dai tuoi link.</p>
                   </div>
                   <form action={linkStateAction}>
                     <FormActivity label="Aggiornamento…" />
