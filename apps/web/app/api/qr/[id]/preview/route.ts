@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { qrDesignSchema, renderQrSvg } from '@puntaqui/qr';
+import { qrDesignSchema, renderQrSvg, validateQrDesign } from '@puntaqui/qr';
 import { qrPayloadUrl } from '@puntaqui/db';
 import { getOwnedLinkForQr } from '@/lib/qr-access';
 import { loadQrLogoDataUri } from '@/lib/qr-logo';
@@ -37,6 +37,11 @@ export async function GET(
   });
   if (!parsed.success) {
     return new NextResponse('Invalid design', { status: 400 });
+  }
+
+  const colors = validateQrDesign(parsed.data);
+  if (!colors.ok) {
+    return NextResponse.json({ reason: colors.reason }, { status: 422 });
   }
 
   const payload = qrPayloadUrl(owned.link.hostname, owned.link.slug);

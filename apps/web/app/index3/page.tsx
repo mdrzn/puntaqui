@@ -1,3 +1,4 @@
+import { ThemeSwitch } from '@/components/theme-switch';
 import { MobileMenu } from '@/components/mobile-menu';
 import { UseCases } from '@/components/use-cases';
 import { SiteFooter } from '@/components/site';
@@ -81,6 +82,7 @@ export default async function HybridHomePage() {
             <a href="#gratuito">Servizio gratuito</a>
           </nav>
           <nav className="v2-account-nav" aria-label="Account">
+            <ThemeSwitch />
             {session ? (
               <Link href="/dashboard" className="v2-button v2-button-primary">
                 I miei link <Icon name="arrow" size={16} />

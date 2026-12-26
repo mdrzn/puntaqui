@@ -1,6 +1,7 @@
-import { AccountFooter } from '@/components/site';
+import { FormActivity } from '@/components/action-feedback';
+import { PasswordField } from '@/components/password-field';
+import { AccountPage } from '@/components/account-page';
 import Link from 'next/link';
-import { BrandLogo } from '@/components/brand';
 import { requestReset, resetPassword } from './actions';
 export const metadata = {
   title: 'Recupera password',
@@ -14,66 +15,40 @@ export default async function Recovery({
 }) {
   const { token, inviata, ok, errore } = await searchParams;
   return (
-    <>
-      <main className="narrow">
-        <Link href="/" className="wordmark">
-          <BrandLogo />
-        </Link>
-        <h1>{token ? 'Scegli una nuova password' : 'Recupera password'}</h1>
-        {errore && (
-          <p role="alert">
-            {errore === 'password'
-              ? 'Inserisci due password uguali di almeno 12 caratteri.'
-              : 'Link non valido o scaduto. Richiedine uno nuovo.'}
-          </p>
-        )}
-        {ok ? (
-          <p>Password aggiornata. Accedi con la nuova password.</p>
-        ) : inviata ? (
-          <p>
-            Se esiste un account attivo per questa email riceverai un link valido per 30 minuti.
-          </p>
-        ) : token ? (
-          <form action={resetPassword}>
-            <input type="hidden" name="token" value={token} />
-            <label className="field">
-              Nuova password (almeno 12 caratteri)
-              <input
-                name="password"
-                autoComplete="new-password"
-                type="password"
-                required
-                minLength={12}
-                maxLength={128}
-              />
-            </label>
-            <label className="field">
-              Ripeti la password
-              <input
-                name="confirmation"
-                autoComplete="new-password"
-                type="password"
-                required
-                minLength={12}
-                maxLength={128}
-              />
-            </label>
-            <button className="btn">Salva password</button>
-          </form>
-        ) : (
-          <form action={requestReset}>
-            <label className="field">
-              Email
-              <input type="email" name="email" autoComplete="email" required maxLength={200} />
-            </label>
-            <button className="btn">Invia link di recupero</button>
-          </form>
-        )}
-        <p>
-          <Link href="/login">Accedi</Link>
+    <AccountPage>
+      <h1>{token ? 'Scegli una nuova password' : 'Recupera password'}</h1>
+      {errore && (
+        <p role="alert">
+          {errore === 'password'
+            ? 'Inserisci due password uguali di almeno 12 caratteri.'
+            : 'Link non valido o scaduto. Richiedine uno nuovo.'}
         </p>
-      </main>
-      <AccountFooter />
-    </>
+      )}
+      {ok ? (
+        <p>Password aggiornata. Accedi con la nuova password.</p>
+      ) : inviata ? (
+        <p>Se esiste un account attivo per questa email riceverai un link valido per 30 minuti.</p>
+      ) : token ? (
+        <form action={resetPassword}>
+          <FormActivity />
+          <input type="hidden" name="token" value={token} />
+          <PasswordField name="password" label="Nuova password" hint="Almeno 12 caratteri." />
+          <PasswordField name="confirmation" label="Ripeti la password" />
+          <button className="btn btn-accent">Salva password</button>
+        </form>
+      ) : (
+        <form action={requestReset}>
+          <FormActivity label="Invio email…" />
+          <label className="field">
+            Email
+            <input type="email" name="email" autoComplete="email" required maxLength={200} />
+          </label>
+          <button className="btn btn-accent">Invia link di recupero</button>
+        </form>
+      )}
+      <p>
+        <Link href="/login">Torna all’accesso</Link>
+      </p>
+    </AccountPage>
   );
 }

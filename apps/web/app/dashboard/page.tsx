@@ -1,3 +1,5 @@
+import { FormActivity } from '@/components/action-feedback';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { LinkBoard } from '@/components/link-board';
 import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
@@ -35,9 +37,11 @@ export default async function DashboardPage() {
           <BrandLogo compact />
         </Link>
         <nav>
+          <ThemeSwitch />
           {session.user.isPlatformAdmin && <Link href="/admin">Amministrazione</Link>}
 
           <form action={logoutAction} style={{ display: 'inline' }}>
+            <FormActivity label="Uscita…" />
             <button type="submit" className="btn btn-ghost btn-small">
               Esci
             </button>

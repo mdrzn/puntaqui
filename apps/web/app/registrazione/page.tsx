@@ -1,3 +1,5 @@
+import { FormActivity } from '@/components/action-feedback';
+import { PasswordField } from '@/components/password-field';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { registerAccountAction } from '@/app/actions';
@@ -52,12 +54,13 @@ export default async function RegistrationPage({
       <section className="access-layout">
         <div className="access-form-card">
           {errore !== undefined && (
-            <p className="notice">
+            <p className="notice" role="alert">
               {ERROR_MESSAGES[errore] ?? 'Non è stato possibile creare l’account.'}
             </p>
           )}
 
           <form action={registerAccountAction}>
+            <FormActivity label="Creo l’account…" />
             <input type="hidden" name="model" value={modello ?? ''} />
             <label className="field">
               <span>Nome</span>
@@ -68,29 +71,8 @@ export default async function RegistrationPage({
               <input type="email" name="email" required maxLength={200} autoComplete="email" />
               <small>Va bene anche un indirizzo email personale.</small>
             </label>
-            <label className="field">
-              <span>Password</span>
-              <input
-                type="password"
-                name="password"
-                required
-                minLength={12}
-                maxLength={128}
-                autoComplete="new-password"
-              />
-              <small>Almeno 12 caratteri.</small>
-            </label>
-            <label className="field">
-              <span>Ripeti la password</span>
-              <input
-                type="password"
-                name="passwordConfirmation"
-                required
-                minLength={12}
-                maxLength={128}
-                autoComplete="new-password"
-              />
-            </label>
+            <PasswordField name="password" label="Password" hint="Almeno 12 caratteri." />
+            <PasswordField name="passwordConfirmation" label="Ripeti la password" />
             <label className="field">
               <span>Attività (facoltativo)</span>
               <input

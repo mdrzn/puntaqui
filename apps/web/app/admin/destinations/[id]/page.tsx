@@ -1,3 +1,5 @@
+import { FormActivity } from '@/components/action-feedback';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -46,9 +48,11 @@ export default async function AdminDestinationPage({
           <BrandLogo compact />
         </Link>
         <nav>
+          <ThemeSwitch />
           <Link href="/admin">Amministrazione</Link>
           <Link href="/dashboard">Dashboard</Link>
           <form action={logoutAction} style={{ display: 'inline' }}>
+            <FormActivity label="Uscita…" />
             <button type="submit" className="btn btn-ghost btn-small">
               Esci
             </button>
@@ -70,6 +74,7 @@ export default async function AdminDestinationPage({
         {errore !== undefined && <p className="notice">Ricontrollo non accodato ({errore}).</p>}
 
         <form action={triggerDestinationRecheckAction} style={{ marginTop: '1rem' }}>
+          <FormActivity label="Avvio verifica…" />
           <input type="hidden" name="destinationId" value={detail.destination.id} />
           <button className="btn" type="submit">
             Ricontrolla versione corrente

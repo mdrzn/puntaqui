@@ -1,3 +1,4 @@
+import { ThemeSwitch } from '@/components/theme-switch';
 import { MobileMenu } from './mobile-menu';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -37,6 +38,7 @@ export async function SiteHeader({
           ))}
         </nav>
         <nav className="nav-actions" aria-label="Account">
+          <ThemeSwitch />
           {session !== null ? (
             <Link href="/dashboard" className="btn btn-accent btn-small">
               I miei link <Icon name="arrow" size={16} />
@@ -73,6 +75,7 @@ export function AppHeader() {
           <Link href="/">Sito pubblico</Link>
         </nav>
         <nav className="nav-actions">
+          <ThemeSwitch />
           <Link href="/dashboard">I miei link</Link>
         </nav>
       </div>

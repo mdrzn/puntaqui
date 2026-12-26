@@ -1,3 +1,4 @@
+import { ThemeSwitch } from '@/components/theme-switch';
 import { SiteFooter } from '@/components/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -94,6 +95,7 @@ export default async function RestaurantExamplePage(props: Props) {
           <Link href="/" aria-label="PuntaQui">
             <BrandLogo />
           </Link>
+          <ThemeSwitch />
           <Link href="/">Torna alla home</Link>
         </header>
         <main>

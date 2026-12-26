@@ -1,4 +1,5 @@
 'use client';
+import { FormActivity } from '@/components/action-feedback';
 
 import { Temporal } from '@js-temporal/polyfill';
 import type { CompiledSmartLinkConfig, RoutingRule } from '@puntaqui/contracts';
@@ -136,6 +137,7 @@ export function ScheduleEditor({
   const result = simulate(config, rules, date + 'T' + testerTime);
   return (
     <form action={saveScheduleAction} className="schedule-editor-workspace">
+      <FormActivity label="Salvo gli orari…" />
       <input type="hidden" name="smartLinkId" value={smartLinkId} />
       <input type="hidden" name="returnSection" value="programmazione" />
       <input type="hidden" name="timezone" value={timezone} />
@@ -189,7 +191,7 @@ export function ScheduleEditor({
             <p>Scegli una fascia settimanale o un periodo con date precise.</p>
           </div>
         ) : (
-          <section className="schedule-rule-editor">
+          <section key={selectedIndex} className="schedule-rule-editor">
             <div className="card-heading">
               <div>
                 <p className="eyebrow">Regola {selectedIndex + 1}</p>

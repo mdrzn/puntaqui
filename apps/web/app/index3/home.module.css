@@ -90,7 +90,7 @@
   display: flex;
   margin: 7cqw auto -3cqw;
   padding: 4px;
-  background: #ffffffe3;
+  background: var(--glass);
   border-radius: 14px;
   box-shadow: 0 6px 16px #2c4fa015;
 }
@@ -111,7 +111,7 @@
 }
 .home :global(.simulator button[aria-pressed='true']) {
   color: white;
-  background: var(--accent);
+  background: var(--action);
 }
 @media (max-width: 1000px) {
   .copy {

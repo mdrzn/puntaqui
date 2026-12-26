@@ -1,3 +1,4 @@
+import { ThemeSwitch } from '@/components/theme-switch';
 import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -226,6 +227,7 @@ export default async function StatsPage({
           <BrandLogo compact />
         </Link>
         <nav>
+          <ThemeSwitch />
           <Link href="/dashboard">I miei link</Link>
           <Link href="/links/new">Nuovo</Link>
         </nav>

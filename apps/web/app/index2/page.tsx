@@ -1,3 +1,4 @@
+import { ThemeSwitch } from '@/components/theme-switch';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -48,6 +49,7 @@ export default function AlternativeHomePage() {
             <Link href="/gratuito">Servizio gratuito</Link>
           </nav>
           <nav className="v2-account-nav" aria-label="Account">
+            <ThemeSwitch />
             <Link href="/login">Accedi</Link>
             <Link href="/links/new" className="v2-button v2-button-primary">
               Crea un QR <Icon name="arrow" size={16} />

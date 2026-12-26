@@ -1,11 +1,11 @@
 .panel {
-  border: 1px solid #d6def7;
+  border: 1px solid var(--line);
   box-shadow: 0 12px 40px rgb(23 32 69 / 7%);
   border-radius: 1.55rem;
   padding: clamp(1rem, 2.4vw, 2rem);
-  background: white;
+  background: var(--surface);
   min-width: 0;
-  color: #172045;
+  color: var(--ink);
   container-type: inline-size;
 }
 .head,
@@ -23,12 +23,12 @@
   border-radius: 0.85rem;
   padding: 0.24rem;
   display: flex;
-  background: #eef2ff;
+  background: var(--paper-deep);
 }
 .head button {
   cursor: pointer;
   background: transparent;
-  color: #364774;
+  color: var(--ink-soft);
   border-radius: 0.66rem;
   border: 0;
   font: inherit;
@@ -46,7 +46,7 @@
   margin: 1.6rem 0 1.1rem;
 }
 .panel dt {
-  color: #425480;
+  color: var(--ink-soft);
   font-size: 1.05rem;
 }
 .panel dd {
@@ -63,7 +63,7 @@
   height: 0.65rem;
   border-radius: 0.2rem;
   margin-right: 0.37rem;
-  background: #3453ff;
+  background: var(--accent);
 }
 .panel dl div:last-child dt:before {
   background: #45dfb2;
@@ -72,8 +72,8 @@
   display: flex;
   justify-content: space-around;
   height: clamp(8rem, 22cqw, 13rem);
-  border-bottom: 1px solid #ccd6fa;
-  background: linear-gradient(to bottom, #e2e8fc 1px, transparent 1px) left top/100% 25%;
+  border-bottom: 1px solid var(--line-strong);
+  background: linear-gradient(to bottom, var(--line) 1px, transparent 1px) left top/100% 25%;
 }
 .chart > [role='listitem'] {
   flex: 1;
@@ -85,7 +85,7 @@
   outline-offset: 0;
 }
 .chart > [role='listitem'] > div {
-  background: #3453ff;
+  background: var(--accent);
   border-radius: 0.45rem 0.45rem 0 0;
   width: 64%;
   max-width: 4rem;
@@ -124,7 +124,7 @@
   filter: brightness(0.85);
 }
 .axis {
-  color: #46577f;
+  color: var(--ink-soft);
   font-size: 0.95rem;
   margin-top: 0.7rem;
 }
@@ -133,7 +133,7 @@
   align-items: center;
   gap: 0.5rem;
   margin-top: 1.3rem;
-  color: #2846df;
+  color: var(--accent-deep);
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 0.23rem;
@@ -174,5 +174,41 @@
   }
   .head button {
     font-size: 0.82rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .head button {
+    transition:
+      background-color 0.18s,
+      color 0.18s,
+      scale 0.3s var(--spring);
+  }
+  .head button:active {
+    scale: 0.94;
+  }
+  .panel dd {
+    animation: rise 0.26s var(--ease-out);
+  }
+  .chart > [role='listitem'] > div {
+    transform-origin: center bottom;
+    animation: bar-in 0.36s var(--ease-out);
+    transition:
+      height 0.3s var(--ease-out),
+      filter 0.2s;
+  }
+  .chart > div:is(:hover, :focus-visible) > div {
+    filter: saturate(1.3) brightness(1.08);
+  }
+}
+@keyframes rise {
+  from {
+    translate: 0 0.2rem;
+    opacity: 0.6;
+  }
+}
+@keyframes bar-in {
+  from {
+    scale: 1 0.38;
   }
 }

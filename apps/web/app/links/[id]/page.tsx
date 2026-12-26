@@ -1,3 +1,5 @@
+import { FormActivity } from '@/components/action-feedback';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -212,6 +214,7 @@ export default async function LinkDetailPage({
           <BrandLogo compact />
         </Link>
         <nav>
+          <ThemeSwitch />
           <Link href={`/links/${id}/stats`}>Statistiche</Link>
           <Link href="/dashboard">I miei link</Link>
           <Link href="/links/new">Nuovo</Link>
@@ -260,6 +263,7 @@ export default async function LinkDetailPage({
               </Link>
             ) : activeSection !== 'impostazioni' ? (
               <form action={linkStateAction}>
+                <FormActivity label="Aggiornamento…" />
                 <input type="hidden" name="smartLinkId" value={link.id} />
                 <ReturnSection value={activeSection} />
                 <button
@@ -334,6 +338,7 @@ export default async function LinkDetailPage({
                 temporanee restano sul link originale.
               </p>
               <form action={createLinkAction}>
+                <FormActivity label="Creo il link…" />
                 <input type="hidden" name="duplicate" value={link.id} />
                 <label className="field">
                   Nuovo indirizzo breve
@@ -416,6 +421,7 @@ export default async function LinkDetailPage({
                           : 'finché non la disattivi.'}
                     </p>
                     <form action={clearOverrideAction}>
+                      <FormActivity />
                       <input type="hidden" name="smartLinkId" value={link.id} />
                       <ReturnSection value="panoramica" />
                       <button type="submit" className="btn btn-ghost">
@@ -425,6 +431,7 @@ export default async function LinkDetailPage({
                   </div>
                 ) : (
                   <form action={setOverrideAction} className="override-form">
+                    <FormActivity />
                     <input type="hidden" name="smartLinkId" value={link.id} />
                     <ReturnSection value="panoramica" />
                     <label className="field">
@@ -482,6 +489,7 @@ export default async function LinkDetailPage({
                 <details className="add-destination">
                   <summary className="btn">Aggiungi destinazione</summary>
                   <form action={addDestinationAction}>
+                    <FormActivity />
                     <input type="hidden" name="smartLinkId" value={link.id} />
                     <ReturnSection value="destinazioni" />
                     <label className="field">
@@ -534,6 +542,7 @@ export default async function LinkDetailPage({
                       action={updateDestinationSettingsAction}
                       className="destination-settings-form"
                     >
+                      <FormActivity />
                       <input type="hidden" name="smartLinkId" value={link.id} />
                       <input type="hidden" name="destinationId" value={destination.id} />
                       <ReturnSection value="destinazioni" />
@@ -556,6 +565,7 @@ export default async function LinkDetailPage({
                       </button>
                     </form>
                     <form action={updateDestinationUrlAction} className="destination-url-form">
+                      <FormActivity />
                       <input type="hidden" name="smartLinkId" value={link.id} />
                       <input type="hidden" name="destinationId" value={destination.id} />
                       <ReturnSection value="destinazioni" />
@@ -578,6 +588,7 @@ export default async function LinkDetailPage({
                         action={setDefaultDestinationAction}
                         className="destination-default-form"
                       >
+                        <FormActivity />
                         <input type="hidden" name="smartLinkId" value={link.id} />
                         <input type="hidden" name="destinationId" value={destination.id} />
                         <ReturnSection value="destinazioni" />
@@ -673,6 +684,7 @@ export default async function LinkDetailPage({
               <article className="workspace-card">
                 <h3>Nome e fuso orario</h3>
                 <form action={updateLinkSettingsAction} className="settings-form">
+                  <FormActivity />
                   <input type="hidden" name="smartLinkId" value={link.id} />
                   <ReturnSection value="impostazioni" />
                   <label className="field">
@@ -709,6 +721,7 @@ export default async function LinkDetailPage({
                   Stato attuale: <strong>{STATUS_LABELS[link.status]}</strong>.
                 </p>
                 <form action={linkStateAction} className="lifecycle-actions">
+                  <FormActivity label="Aggiornamento…" />
                   <input type="hidden" name="smartLinkId" value={link.id} />
                   <ReturnSection value="impostazioni" />
                   {link.status === 'draft' && (
@@ -740,6 +753,7 @@ export default async function LinkDetailPage({
                     </p>
                   </div>
                   <form action={linkStateAction}>
+                    <FormActivity label="Aggiornamento…" />
                     <input type="hidden" name="smartLinkId" value={link.id} />
                     <ReturnSection value="impostazioni" />
                     <button type="submit" name="intent" value="archive" className="btn btn-ghost">

@@ -30,13 +30,28 @@ export function LinkBoard({ items }: { items: Item[] }) {
   return (
     <>
       <div className="board-search">
-        <input
-          type="search"
-          aria-label="Cerca nei miei link"
-          placeholder="Cerca per nome, link o destinazione"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
+        <div className="search-box">
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="10.5" cy="10.5" r="7" />
+            <path d="m16 16 5 5" />
+          </svg>
+          <input
+            type="search"
+            aria-label="Cerca nei miei link"
+            placeholder="Cerca per nome, link o destinazione"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+        </div>
         <select aria-label="Stato del link" value={status} onChange={(e) => filter(e.target.value)}>
           <option value="">Tutti gli stati</option>
           <option value="published">Attivi</option>

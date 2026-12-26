@@ -424,6 +424,14 @@ test.describe.serial('production browser workflow', () => {
       .poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth))
       .toBeGreaterThan(0);
 
+    const foreground = page.getByLabel('Codice colore del QR');
+    const original = await foreground.inputValue();
+    await foreground.fill('#DDDDDD');
+    await expect(page.locator('.qr-preview').getByRole('alert')).toContainText('contrasto');
+    await expect(preview).toHaveCount(0);
+    await foreground.fill(original);
+    await expect(preview).toBeVisible();
+
     const svg = await page.request.get(`/api/qr/${smartLinkId}/export?format=svg`);
     expect(svg.status()).toBe(200);
     expect(svg.headers()['content-type']).toContain('image/svg+xml');
@@ -874,4 +882,50 @@ test('the placeholder logo never covers QR warnings', async ({ page }) => {
     await expect(ticket.getByRole('img')).toBeVisible();
     await expect(ticket).toHaveAttribute('data-pending', 'false');
   }
+});
+
+test('theme changes keep the login form intact and respect reduced motion', async ({ page }) => {
+  await page.goto('/login');
+  const email = page.getByLabel('Email', { exact: true });
+  const password = page.getByLabel('Password', { exact: true });
+  await email.fill('test@example.org');
+  await password.fill('local-test');
+  await page.getByRole('button', { name: 'Mostra password' }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Nascondi password' }).click();
+  await page.getByRole('button', { name: 'Attiva tema scuro' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(email).toHaveValue('test@example.org');
+  await expect(password).toHaveValue('local-test');
+  await expect(password).toHaveAttribute('type', 'password');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Attiva tema chiaro' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(await page.evaluate(() => document.getAnimations().map((a) => a.playState))).toEqual([]);
+});
+
+test('theme changes preserve the QR artwork and completed downloads give feedback', async ({
+  page,
+}) => {
+  await page.goto('/generatore-qr-code-gratis');
+  const url = 'https://example.org/menu';
+  await page.getByLabel('URL di destinazione').fill(url);
+  const ticket = page.locator('#risultato [data-pending]');
+  await expect(ticket).toHaveAttribute('data-pending', 'false');
+  const image = ticket.getByRole('img');
+  const artwork = await image.getAttribute('src');
+  expect(artwork).toBeTruthy();
+  await page.getByRole('button', { name: 'Attiva tema scuro' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await image.getAttribute('src')).toBe(artwork);
+  const [png] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Scarica il QR' }).click(),
+  ]);
+  const notification = page.getByRole('status').filter({ hasText: 'QR PNG pronto' });
+  await expect(notification).toBeVisible();
+  expect(decodePng(await readFile(await png.path()))).toBe(url);
+  await expect(notification).toHaveCount(0);
 });

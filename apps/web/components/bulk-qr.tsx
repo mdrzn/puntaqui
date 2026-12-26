@@ -1,15 +1,18 @@
 'use client';
+import { useExportFeedback } from '@/components/action-feedback';
 import { useState } from 'react';
 import { staticFile, downloadBlob } from '@/lib/static-qr';
 import type { QrDesignState } from './qr-design-controls';
 
 export function BulkQr({ design }: { design: QrDesignState }) {
+  const { feedback, complete, clear } = useExportFeedback();
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
   const [file, setFile] = useState<File>();
   const [format, setFormat] = useState<'svg' | 'png'>('svg');
   async function generate() {
     if (!file || busy) return;
+    clear();
     setBusy(true);
     let row = 0;
     try {
@@ -48,6 +51,7 @@ export function BulkQr({ design }: { design: QrDesignState }) {
         }),
         'puntaqui.zip',
       );
+      complete('Archivio ZIP pronto');
       setStatus(rows.length + ' QR pronti.');
     } catch (error) {
       setStatus(
@@ -64,6 +68,7 @@ export function BulkQr({ design }: { design: QrDesignState }) {
   return (
     <details className="form-card" id="csv">
       <summary>Genera più QR statici da CSV</summary>
+      {feedback}
       <p>
         Da 1 a 100 indirizzi web, con lo stile scelto sopra. Il browser prepara un file ZIP sul tuo
         dispositivo.

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
+import './interaction.css';
 
 const baloo = localFont({
   src: './fonts/baloo-2-latin-wght-normal.woff2',
@@ -26,12 +27,26 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#ffffff',
-  colorScheme: 'light',
+  colorScheme: 'light dark',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" data-scroll-behavior="smooth" className={baloo.variable}>
+    <html
+      suppressHydrationWarning
+      lang="it"
+      data-scroll-behavior="smooth"
+      className={baloo.variable}
+    >
+      <head>
+        {/* Apply the saved palette before the first paint, including full page auth transitions. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(localStorage.getItem('puntaqui.tema')==='dark'){document.documentElement.dataset.theme='dark'}}catch{}",
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

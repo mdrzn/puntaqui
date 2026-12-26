@@ -10,7 +10,7 @@ export function MenuDemo({ svg }: { svg: string }) {
   return (
     <QrTicket
       label={
-        <a id="example" href={'/esempio/ristorante/' + moment[1]}>
+        <a key={index} id="example" href={'/esempio/ristorante/' + moment[1]}>
           {label.charAt(0).toUpperCase() + label.slice(1)} ↗
         </a>
       }

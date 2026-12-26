@@ -50,7 +50,7 @@ export function ExampleStats({ expanded = false }: { expanded?: boolean }) {
           ))}
         </div>
       </div>
-      <dl aria-live="polite" aria-atomic="true">
+      <dl key={period} aria-live="polite" aria-atomic="true">
         <div>
           <dt>Aperture</dt>
           <dd>{format.format(totals.qr + totals.direct)}</dd>

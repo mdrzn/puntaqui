@@ -25,15 +25,29 @@ const NEUTRAL_PAGE = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Link non disponibile</title>
+<meta name="color-scheme" content="light dark">
 <style>
-body{font-family:system-ui,sans-serif;background:#f4f7ff;color:#172045;display:grid;place-items:center;min-height:100vh;margin:0}
-main{text-align:center;padding:2rem}
-h1{font-size:1.25rem}
-p{color:#505f7e}
+:root { --paper:#f5f8ff; --card:#fff; --ink:#172045; --muted:#445378; --line:#dce3f6; --accent:#3453ff; --mint:#72ffd4 }
+@media(prefers-color-scheme:dark) {
+  :root { --paper:#10162c; --card:#18203c; --ink:#f4f6ff; --muted:#c4cfef; --line:#334162; --accent:#9babff }
+}
+body { margin:0; display:grid; min-height:100vh; min-height:100svh; place-items:center; background:var(--paper); color:var(--ink); font-family:ui-rounded,system-ui,sans-serif }
+main { margin:1rem; text-align:center; max-width:24rem; padding:clamp(1.75rem,6vw,3rem); background:var(--card); border:1px solid var(--line); border-radius:1.75rem; box-shadow:0 12px 48px #1328670f }
+svg { color:var(--accent); background:var(--card); padding:1rem; border:1px solid var(--line); border-radius:1.1rem; transform:rotate(7deg); box-shadow:-5px 4px var(--mint),-10px 8px var(--accent) }
+h1 { margin:1.8rem 0 .75rem; font-size:clamp(1.2rem,4vw,1.65rem); line-height:1.25; letter-spacing:-.03em; text-wrap:balance }
+p { margin:0; line-height:1.55; color:var(--muted); text-wrap:pretty }
+@media(prefers-reduced-motion:no-preference) {
+  svg { animation:arrive .32s ease-out }
+  @keyframes arrive { from { transform:translateY(4px) rotate(0) } }
+}
 </style>
 </head>
 <body>
 <main>
+<svg aria-hidden="true" width="40" height="40" viewBox="0 0 100 100" fill="currentColor">
+  <path fill-rule="evenodd" d="M3 3H44V44H3ZM17 17V30H30V17ZM54 3H95V44H54ZM68 17V30H81V17ZM3 54H44V95H3ZM17 68V81H30V68Z"/>
+  <path d="M54 54H95V68H81V81H68V95H54ZM81 81H95V95H81Z"/>
+</svg>
 <h1>Questo link non è al momento disponibile.</h1>
 <p>Se pensi sia un errore, riprova più tardi.</p>
 </main>

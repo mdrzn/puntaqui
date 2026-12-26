@@ -1,4 +1,5 @@
 'use client';
+import { FormActivity, useExportFeedback } from '@/components/action-feedback';
 import { ScheduleExample } from './schedule-example';
 
 import { staticFile, staticSvg, imageUrl, downloadBlob, QrColorError } from '@/lib/static-qr';
@@ -138,6 +139,7 @@ export function CreateLinkWorkspace({
   const [draftRestored, setDraftRestored] = useState(false);
   const [smartPanelOpen, setSmartPanelOpen] = useState(preferSmart);
   const [slugAvailability, setSlugAvailability] = useState<SlugAvailability>('idle');
+  const { feedback, complete, clear } = useExportFeedback();
   const [downloadError, setDownloadError] = useState('');
   const [format, setFormat] = useState<'png' | 'svg'>('png');
   const [downloadingFormat, setDownloadingFormat] = useState<'png' | 'svg' | null>(null);
@@ -263,6 +265,7 @@ export function CreateLinkWorkspace({
 
   async function downloadStaticQr(format: 'png' | 'svg'): Promise<void> {
     if (staticPayload === null || downloadingFormat !== null) return;
+    clear();
     setDownloadingFormat(format);
     try {
       setDownloadError('');
@@ -270,6 +273,7 @@ export function CreateLinkWorkspace({
         await staticFile(staticPayload, design, format),
         'puntaqui-qr-' + destinationType + '.' + format,
       );
+      complete('QR ' + format.toUpperCase() + ' pronto');
     } catch {
       setDownloadError(
         'Impossibile leggere il QR. Riduci il testo o scegli il modello Essenziale.',
@@ -322,6 +326,7 @@ export function CreateLinkWorkspace({
         onSubmit={handleSubmit}
         className="qr-editor"
       >
+        <FormActivity label="Creo il link…" />
         <div className="editor-fields">
           <header className="workspace-heading">
             <h1>
@@ -532,6 +537,7 @@ export function CreateLinkWorkspace({
               {!preferSmart && (
                 <>
                   <div className="editor-download">
+                    {feedback}
                     <button
                       type="button"
                       className="btn btn-accent"

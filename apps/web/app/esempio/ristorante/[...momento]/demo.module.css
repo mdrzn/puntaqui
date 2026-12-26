@@ -17,6 +17,10 @@
   font-size: 0.92rem;
   font-weight: 650;
 }
+.demo header button {
+  margin-left: auto;
+  margin-right: 1rem;
+}
 .demo header a,
 .demo nav a {
   text-decoration: none;
@@ -70,26 +74,27 @@
   border-radius: 11px;
 }
 .demo nav a:hover {
-  background: white;
+  background: var(--surface);
 }
 .demo nav a[aria-current] {
-  background: var(--accent);
+  background: var(--action);
   color: white;
 }
 .demo article {
   grid-column: 2;
   grid-row: 1/3;
   position: relative;
-  background: white;
+  background: var(--surface);
   text-align: center;
   padding: clamp(1.3rem, 3vw, 2.6rem);
   border: 1px solid var(--line);
   border-radius: 22px;
   box-shadow:
     0 15px 44px #17204512,
-    6px 6px #c6d6ff;
+    6px 6px var(--line-strong);
 }
 .sign {
+  color: #172045;
   display: inline-grid;
   place-items: center;
   background: var(--mint);
@@ -182,6 +187,7 @@
     padding: 1.35rem 1.15rem;
   }
   .sign {
+    color: #172045;
     display: none;
   }
   .demo article h2 {
@@ -195,5 +201,26 @@
   }
   .next > a {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo article {
+    animation: menu-in 0.3s var(--ease-out);
+  }
+  .demo nav a {
+    transition:
+      background 0.16s,
+      color 0.16s,
+      scale 0.26s var(--spring);
+  }
+  .demo nav a:active {
+    scale: 0.95;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0.6;
+    transform: perspective(800px) rotateY(-4deg) translateX(4px);
   }
 }

@@ -1,3 +1,4 @@
+import { FormActivity } from '@/components/action-feedback';
 import { reportAbuseAction } from '@/app/actions';
 import { MarketingPage, PageHero } from '@/components/site';
 
@@ -41,6 +42,7 @@ export default async function AbuseReportPage({
           action={reportAbuseAction}
           style={{ display: 'grid', gap: '1.1rem', maxWidth: '32rem', marginBottom: '2rem' }}
         >
+          <FormActivity label="Invio…" />
           <label className="field">
             <span>Link segnalato</span>
             <input

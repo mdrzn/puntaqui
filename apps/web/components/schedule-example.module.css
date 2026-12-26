@@ -4,8 +4,8 @@
   gap: 1.6rem;
   padding: 1.25rem;
   border-radius: 1.7rem;
-  border: 1px solid #dce2f6;
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--surface);
   box-shadow: 0 12px 40px rgb(23 32 69 / 6%);
   text-align: left;
 }
@@ -24,7 +24,7 @@
   padding: 0.85rem 1rem;
   border: none;
   background: transparent;
-  color: #172045;
+  color: var(--ink);
   border-radius: 1.1rem;
   cursor: pointer;
   font: inherit;
@@ -45,7 +45,7 @@
   visibility: hidden;
 }
 .choices button:hover {
-  background: #f4f6ff;
+  background: var(--panel-tint);
 }
 .choices button[aria-pressed='true'] {
   color: white;
@@ -191,5 +191,45 @@
   }
   .ticket {
     font-size: 0.85rem;
+  }
+}
+
+:global([data-theme='dark']) .preview {
+  background:
+    radial-gradient(#415489 1px, transparent 1.3px) center/18px 18px,
+    #26365f;
+}
+:global([data-theme='dark']) .ticket::after,
+:global([data-theme='dark']) .ticket::before {
+  background: #26365f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticket {
+    animation: swap 0.32s var(--ease-out);
+    transform-origin: 20% 75%;
+  }
+  .choices button {
+    transition:
+      background-color 0.19s,
+      color 0.19s,
+      scale 0.25s var(--spring);
+  }
+  .choices button:active {
+    scale: 0.976;
+  }
+  .choices button[aria-pressed='true'] > svg {
+    animation: arrow-in 0.26s var(--ease-out);
+  }
+}
+@keyframes swap {
+  from {
+    transform: perspective(650px) translateX(0.5rem) rotateY(-12deg) rotate(1deg);
+    opacity: 0.35;
+  }
+}
+@keyframes arrow-in {
+  from {
+    translate: -6px 0;
+    opacity: 0.45;
   }
 }

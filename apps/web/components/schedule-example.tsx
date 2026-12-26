@@ -91,7 +91,7 @@ export function ScheduleExample({ food = false }: { food?: boolean }) {
         ))}
       </div>
       <div className={styles.preview} aria-live="polite" aria-atomic="true">
-        <div className={styles.ticket}>
+        <div key={selected.name} className={styles.ticket}>
           <div>
             <Icon name={food ? 'restaurant' : 'event'} size={21} />
             {food ? 'Osteria del Porto' : 'Festival in cortile'}

@@ -13,7 +13,9 @@ export function LiveDemo({ qrSvg }: { qrSvg: string }) {
         <p className="hint">Scansiona per provare l’ora attuale</p>
       </div>
       <div>
-        <div className="demo-clock num">{moment[0]}</div>
+        <div key={index} className="demo-clock num">
+          {moment[0]}
+        </div>
         <div className="demo-timeline" role="group" aria-label="Prova gli orari">
           {moments.map(([time], i) => (
             <button

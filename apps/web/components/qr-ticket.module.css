@@ -32,7 +32,7 @@
     0 1.7cqw 2cqw -1cqw #283f9540,
     0 5cqw 8cqw -2.5cqw #2f51ae47;
   transform: rotate(6deg);
-  color: var(--ink);
+  color: #172045;
   text-align: center;
 }
 .code {
@@ -62,7 +62,7 @@
 .code > [role='alert'] {
   margin: 0;
   padding-inline: 5%;
-  color: var(--warn);
+  color: #905600;
   font-size: clamp(0.94rem, 3.2cqw, 1.15rem);
   font-weight: 650;
   line-height: 1.25;
@@ -127,7 +127,7 @@
   left: 110%;
   width: 18%;
   aspect-ratio: 1;
-  background: var(--accent);
+  background: #3453ff;
   transform: rotate(-6deg);
   clip-path: polygon(
     50% 0,
@@ -168,5 +168,43 @@
   }
   .scene {
     border-radius: 1.2rem;
+  }
+}
+
+:global([data-theme='dark']) .scene {
+  background:
+    radial-gradient(
+      circle at 85% 87%,
+      #344985 0 49%,
+      #30427a 49.2% 60%,
+      #293968 60.2% 71%,
+      transparent 71.2%
+    ),
+    linear-gradient(125deg, #1d284a, #283765);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .code > [role='alert'] {
+    animation: hint-in 0.23s var(--ease-out);
+  }
+  .badge,
+  .mascot {
+    transition:
+      rotate 0.4s var(--spring),
+      translate 0.4s var(--spring);
+  }
+  .ticket:focus-within .badge {
+    rotate: 9deg;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .scene:hover .mascot {
+      translate: 1% -4%;
+      rotate: 3deg;
+    }
+  }
+}
+@keyframes hint-in {
+  from {
+    opacity: 0.5;
+    translate: 0 3px;
   }
 }

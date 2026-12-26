@@ -1,3 +1,5 @@
+import { FormActivity } from '@/components/action-feedback';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { AccountFooter } from '@/components/site';
 import Link from 'next/link';
 import {
@@ -43,6 +45,7 @@ function SuspensionButton({
 }) {
   return (
     <form action={setEntitySuspensionAction}>
+      <FormActivity />
       <input type="hidden" name="entityType" value={entityType} />
       <input type="hidden" name="entityId" value={entityId} />
       <input type="hidden" name="suspended" value={suspended ? 'false' : 'true'} />
@@ -76,8 +79,10 @@ export default async function AdminPage({
           <BrandLogo compact />
         </Link>
         <nav>
+          <ThemeSwitch />
           <Link href="/dashboard">Dashboard</Link>
           <form action={logoutAction} style={{ display: 'inline' }}>
+            <FormActivity label="Uscita…" />
             <button type="submit" className="btn btn-ghost btn-small">
               Esci
             </button>
@@ -166,6 +171,7 @@ export default async function AdminPage({
                         <div className="actions-row">
                           {(['reviewing', 'resolved', 'dismissed'] as const).map((status) => (
                             <form action={setAbuseReportStatusAction} key={status}>
+                              <FormActivity />
                               <input type="hidden" name="reportId" value={report.id} />
                               <input type="hidden" name="status" value={status} />
                               <button className="btn btn-ghost btn-small" type="submit">
@@ -432,6 +438,7 @@ export default async function AdminPage({
                     </td>
                     <td>
                       <form action={triggerDestinationRecheckAction}>
+                        <FormActivity label="Avvio verifica…" />
                         <input type="hidden" name="destinationId" value={destination.id} />
                         <button className="btn btn-ghost btn-small" type="submit">
                           Ricontrolla
