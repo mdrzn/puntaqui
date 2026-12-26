@@ -55,4 +55,4 @@ pnpm test
 
 ## Licenza
 
-Il codice è distribuito con [GNU Affero General Public License versione 3](LICENSE), AGPL-3.0-only. Le licenze dei caratteri Inter e Manrope sono in `apps/web/app/fonts`.
+Il codice è distribuito con [GNU Affero General Public License versione 3](LICENSE), AGPL-3.0-only. L’interfaccia usa Baloo 2, incluso con [licenza SIL Open Font License 1.1](apps/web/app/fonts/baloo-2-OFL.txt). Le licenze di Inter e Manrope sono nella stessa cartella.
