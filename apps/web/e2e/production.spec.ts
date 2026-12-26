@@ -440,6 +440,24 @@ test.describe.serial('production browser workflow', () => {
       buffer: TEST_LOGO,
     });
     await expect(page.getByText('Logo aggiunto e ricodificato in modo sicuro.')).toBeVisible();
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      const logoBox = page.locator('.qr-logo-control');
+      await expect(logoBox.getByRole('button', { name: 'Rimuovi' })).toBeVisible();
+      expect(
+        await logoBox.evaluate((box) => {
+          const bounds = box.getBoundingClientRect();
+          return Array.from(box.querySelectorAll('.btn')).every((el) => {
+            const rect = el.getBoundingClientRect();
+            return (
+              rect.left >= bounds.left &&
+              rect.right <= bounds.right &&
+              rect.right <= window.innerWidth
+            );
+          });
+        }),
+      ).toBe(true);
+    }
     const brandedSvg = await page.request.get(`/api/qr/${smartLinkId}/export?format=svg`);
     const brandedSvgBody = await brandedSvg.text();
     expect(brandedSvg.status()).toBe(200);

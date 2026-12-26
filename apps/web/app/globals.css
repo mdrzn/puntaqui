@@ -8023,6 +8023,34 @@ body:has(aside[aria-label='Preferenze statistiche']) {
 .qr-designer .qr-controls {
   grid-template-columns: minmax(0, 1fr);
 }
+.qr-controls {
+  container-type: inline-size;
+}
+.qr-logo-control label:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+@container (max-width:34rem) {
+  .link-workspace .qr-logo-control {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin: 0.9rem;
+  }
+  .qr-logo-control > div,
+  .qr-logo-control small {
+    flex-basis: 100%;
+  }
+  .qr-logo-control p,
+  .qr-logo-control small {
+    font-size: 0.92rem;
+  }
+  .qr-logo-control .btn {
+    flex: 1 0 auto;
+    justify-content: center;
+    font-size: 0.96rem;
+  }
+}
 .qr-controls .qr-logo-control,
 .qr-controls input[type='file'] {
   min-width: 0;
