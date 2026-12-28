@@ -108,5 +108,3 @@ pnpm test
 ## Licenza
 
 Il codice è distribuito con [GNU Affero General Public License versione 3](LICENSE), AGPL-3.0-only. L’interfaccia usa Baloo 2, incluso con [licenza SIL Open Font License 1.1](apps/web/app/fonts/baloo-2-OFL.txt). Le licenze di Inter e Manrope sono nella [stessa cartella](apps/web/app/fonts).
-
-<a href="https://github.com/mdrzn/puntaqui/releases"><img height="20" src="https://shieldcn.dev/github/downloads-all/mdrzn/puntaqui.svg?split=true&amp;label=downloads" alt="Download delle release"></a>
